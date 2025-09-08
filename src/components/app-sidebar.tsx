@@ -1,11 +1,12 @@
 "use client";
 
 import {
-  Apple,
-  Dumbbell,
-  LayoutDashboard,
-  LineChart,
-  Target,
+  HandCoins,
+  Home,
+  Info,
+  Landmark,
+  MessageSquareQuote,
+  Mic,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -14,7 +15,6 @@ import {
   Sidebar,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuButton,
   SidebarMenuItem,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
@@ -22,24 +22,29 @@ import { Button } from "./ui/button";
 
 const navItems = [
   {
-    href: "/dashboard",
-    icon: LayoutDashboard,
-    label: "Dashboard",
+    href: "/home",
+    icon: Home,
+    label: "Home",
   },
   {
-    href: "/diet-plan",
-    icon: Apple,
-    label: "Diet Plan",
+    href: "/donations",
+    icon: HandCoins,
+    label: "Donations",
   },
   {
-    href: "/exercise-routine",
-    icon: Dumbbell,
-    label: "Exercise Routine",
+    href: "/q-a",
+    icon: MessageSquareQuote,
+    label: "Q & A",
   },
   {
-    href: "/progress-tracker",
-    icon: LineChart,
-    label: "Progress Tracker",
+    href: "/sermons",
+    icon: Mic,
+    label: "Sermons",
+  },
+  {
+    href: "/team",
+    icon: Info,
+    label: "Our Team",
   },
 ];
 
@@ -51,12 +56,20 @@ export function AppSidebar() {
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="shrink-0" asChild>
-            <Link href="/dashboard">
-              <Target className="size-5 text-primary" />
+            <Link href="/home">
+              <Landmark className="size-6 text-primary" />
             </Link>
           </Button>
-          <h1 className="text-lg font-semibold tracking-tight">FitJourney</h1>
-          <div className="ml-auto">
+          <h1 className="text-xl font-semibold tracking-tight">
+            Furkaniya Masjid
+          </h1>
+          <div className="ml-auto flex items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+                <Link href="/donations">
+                    <HandCoins className="mr-2 h-4 w-4" />
+                    Donate
+                </Link>
+            </Button>
             <SidebarTrigger />
           </div>
         </div>
