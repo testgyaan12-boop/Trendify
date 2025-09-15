@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import jsQR from "jsqr";
-import { Camera, CameraOff, Loader2, ScanLine, RefreshCw, Upload, Search } from "lucide-react";
+import { Camera, CameraOff, Loader2, ScanLine, RefreshCw, Upload, Search, SwitchCamera } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -66,6 +66,7 @@ export default function QrScannerPage() {
     const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
     const [isScanning, setIsScanning] = useState<boolean>(false);
     const [isCameraLoading, setIsCameraLoading] = useState<boolean>(true);
+    const [facingMode, setFacingMode] = useState<"environment" | "user">("environment");
     const animationFrameId = useRef<number>();
 
     const [searchQuery, setSearchQuery] = useState("");
@@ -127,7 +128,7 @@ export default function QrScannerPage() {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 throw new Error("Camera API not supported in this browser.");
             }
-            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode } });
             setHasCameraPermission(true);
             if (videoRef.current) {
                 videoRef.current.srcObject = stream;
@@ -153,7 +154,8 @@ export default function QrScannerPage() {
                 stream.getTracks().forEach(track => track.stop());
             }
         }
-    }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [facingMode]);
 
     const processQrCodeData = (data: string) => {
         try {
@@ -271,6 +273,10 @@ export default function QrScannerPage() {
         });
     };
 
+    const toggleFacingMode = () => {
+        setFacingMode(prev => prev === 'environment' ? 'user' : 'environment');
+    }
+
     const filteredScans = useMemo(() => {
         return scannedData.filter(scan =>
             scan.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -326,6 +332,9 @@ export default function QrScannerPage() {
                         </Button>
                         <Button onClick={initializeCamera} disabled={isCameraLoading} variant="outline">
                             <RefreshCw className="mr-2 h-4 w-4" /> Reload Camera
+                        </Button>
+                        <Button onClick={toggleFacingMode} disabled={isCameraLoading} variant="outline">
+                            <SwitchCamera className="mr-2 h-4 w-4" /> Switch Camera
                         </Button>
                         <Input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} className="hidden" id="qr-upload-input" />
                         <Button asChild variant="outline">
@@ -386,4 +395,4 @@ export default function QrScannerPage() {
     );
 }
 
-    
+
