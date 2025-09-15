@@ -6,6 +6,33 @@ export interface Product {
   images: string[];
   description: string;
   sizes: string[];
+  reviews: {
+    author: string;
+    rating: number;
+    comment: string;
+  }[];
+  shippingReturns: {
+    shipping: string;
+    returns: string;
+  }
+}
+
+const dummyReviews = [
+    {
+      author: 'Jane Doe',
+      rating: 5,
+      comment: 'Absolutely love this! The quality is amazing and it fits perfectly.',
+    },
+    {
+      author: 'John Smith',
+      rating: 4,
+      comment: 'Great product, very comfortable. Shipping was fast too.',
+    },
+];
+
+const dummyShipping = {
+    shipping: "We offer free standard shipping on all orders over $50. Most orders are processed and shipped within 2 business days.",
+    returns: "Our return policy allows you to return any unworn item within 30 days of purchase for a full refund or exchange. Please visit our returns page for more details.",
 }
 
 export const products: Product[] = [
@@ -22,6 +49,8 @@ export const products: Product[] = [
     ],
     description: 'A timeless classic for everyday wear. Made from 100% premium cotton for ultimate comfort.',
     sizes: ['S', 'M', 'L', 'XL'],
+    reviews: dummyReviews,
+    shippingReturns: dummyShipping,
   },
   {
     id: 2,
@@ -36,6 +65,8 @@ export const products: Product[] = [
     ],
     description: 'A perfect fit that flatters your figure. Crafted with a bit of stretch for all-day comfort.',
     sizes: ['XS', 'S', 'M', 'L'],
+    reviews: dummyReviews,
+    shippingReturns: dummyShipping,
   },
   {
     id: 3,
@@ -50,6 +81,8 @@ export const products: Product[] = [
     ],
     description: 'Keep your little one warm and stylish with this cozy fleece hoodie.',
     sizes: ['2T', '3T', '4T', '5T'],
+    reviews: dummyReviews,
+    shippingReturns: dummyShipping,
   },
   {
     id: 4,
@@ -64,6 +97,8 @@ export const products: Product[] = [
     ],
     description: 'Smart and casual, perfect for any occasion. Breathable pique fabric.',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    reviews: dummyReviews,
+    shippingReturns: dummyShipping,
   },
   {
     id: 5,
@@ -78,6 +113,8 @@ export const products: Product[] = [
     ],
     description: 'Light and breezy for those hot summer days. Features a beautiful floral print.',
     sizes: ['S', 'M', 'L'],
+    reviews: dummyReviews,
+    shippingReturns: dummyShipping,
   },
   {
     id: 6,
@@ -92,6 +129,8 @@ export const products: Product[] = [
     ],
     description: 'Fun and comfy for a good night\'s sleep. Made with soft, organic cotton.',
     sizes: ['2T', '3T', '4T', '5T'],
+    reviews: dummyReviews,
+    shippingReturns: dummyShipping,
   },
   {
     id: 7,
@@ -106,6 +145,8 @@ export const products: Product[] = [
     ],
     description: 'Stylish and comfortable for a relaxed look. Perfect for warm weather.',
     sizes: ['30', '32', '34', '36', '38'],
+    reviews: dummyReviews,
+    shippingReturns: dummyShipping,
   },
   {
     id: 8,
@@ -120,6 +161,8 @@ export const products: Product[] = [
     ],
     description: 'An elegant top for work or a night out. Features delicate lace detailing.',
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    reviews: dummyReviews,
+    shippingReturns: dummyShipping,
   }
 ];
 
