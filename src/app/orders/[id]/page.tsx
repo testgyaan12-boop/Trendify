@@ -1,3 +1,6 @@
+
+"use client";
+
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -8,11 +11,18 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { productsWithSingleImage as products } from "@/lib/products";
-import { CheckCircle, Truck } from "lucide-react";
+import { Download, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import jsPDF from "jspdf";
+import "jspdf-autotable";
+
+// Extend jsPDF with autoTable
+interface jsPDFWithAutoTable extends jsPDF {
+    autoTable: (options: any) => jsPDF;
+}
+
 
 // This is a dummy order object. In a real application, you would fetch this from your database.
 const getOrderDetails = (orderId: string) => {
@@ -39,6 +49,62 @@ const getOrderDetails = (orderId: string) => {
 export default function OrderPage({ params }: { params: { id: string } }) {
     const order = getOrderDetails(params.id);
 
+    const handleDownloadInvoice = () => {
+        const doc = new jsPDF() as jsPDFWithAutoTable;
+
+        // Add Header
+        doc.setFontSize(20);
+        doc.text("Invoice", 14, 22);
+        doc.setFontSize(12);
+        doc.text(`Order #${order.id}`, 14, 30);
+        doc.text(`Date: ${order.date}`, 14, 36);
+
+        // Add Shipping Address
+        doc.setFontSize(14);
+        doc.text("Shipping to:", 14, 50);
+        doc.setFontSize(12);
+        doc.text(order.shippingAddress.name, 14, 56);
+        doc.text(order.shippingAddress.address, 14, 62);
+
+
+        // Add Items Table
+        const tableColumn = ["Product", "Size", "Quantity", "Price"];
+        const tableRows: (string | number)[][] = [];
+
+        order.items.forEach(item => {
+            const itemData = [
+                item.name,
+                item.size,
+                item.quantity,
+                `$${(item.price * item.quantity).toFixed(2)}`
+            ];
+            tableRows.push(itemData);
+        });
+
+        doc.autoTable({
+            startY: 75,
+            head: [tableColumn],
+            body: tableRows,
+        });
+
+        // Add Totals
+        const finalY = (doc as any).lastAutoTable.finalY || 100;
+        doc.setFontSize(12);
+        doc.text(`Subtotal: $${order.subtotal.toFixed(2)}`, 14, finalY + 10);
+        doc.text(`Shipping: $${order.shipping.toFixed(2)}`, 14, finalY + 16);
+        doc.text(`Taxes: $${order.taxes.toFixed(2)}`, 14, finalY + 22);
+        doc.setFontSize(14);
+        doc.setFont("helvetica", "bold");
+        doc.text(`Total: $${order.total.toFixed(2)}`, 14, finalY + 30);
+        
+        // Add Footer
+        doc.setFontSize(10);
+        doc.text("Thank you for your order!", 14, doc.internal.pageSize.height - 10);
+
+
+        doc.save(`invoice_${order.id}.pdf`);
+    }
+
     return (
         <div className="container mx-auto px-4 py-8">
             <Breadcrumb className="mb-8">
@@ -61,16 +127,22 @@ export default function OrderPage({ params }: { params: { id: string } }) {
                 </BreadcrumbList>
             </Breadcrumb>
 
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
                 <div>
                     <h1 className="text-3xl font-bold">Order #{order.id}</h1>
                     <p className="text-muted-foreground mt-1">
                         Placed on {order.date}
                     </p>
                 </div>
-                <Button asChild variant="outline" className="mt-4 md:mt-0">
-                    <Link href="/products">Continue Shopping</Link>
-                </Button>
+                 <div className="flex gap-2">
+                    <Button variant="outline" onClick={handleDownloadInvoice}>
+                        <Download className="mr-2 h-4 w-4" />
+                        Download Invoice
+                    </Button>
+                    <Button asChild>
+                        <Link href="/products">Continue Shopping</Link>
+                    </Button>
+                </div>
             </div>
 
             <div className="grid md:grid-cols-3 gap-8 items-start">
