@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useTransition } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -17,6 +17,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { Loader2 } from "lucide-react";
 
 // Dummy data for orders
 const allOrders = [
@@ -53,9 +54,68 @@ const allOrders = [
   },
 ];
 
+const OrderList = ({ orders }: { orders: typeof allOrders}) => {
+    if (orders.length === 0) {
+        return (
+            <div className="text-center py-12">
+                <p className="text-xl text-muted-foreground">You have no orders in this period.</p>
+            </div>
+        )
+    }
+    return (
+        <div className="space-y-6">
+            {orders.map(order => (
+                <Card key={order.id} className="overflow-hidden">
+                    <CardHeader className="flex flex-col md:flex-row md:justify-between md:items-center p-4 bg-secondary/50 border-b">
+                        <div className="grid gap-1.5 text-sm">
+                            <div className="flex items-center gap-2">
+                                <span className="font-semibold">Order ID:</span>
+                                <span className="text-muted-foreground">#{order.id}</span>
+                            </div>
+                             <div className="flex items-center gap-2">
+                                <span className="font-semibold">Date:</span>
+                                <span className="text-muted-foreground">{new Date(order.date).toLocaleDateString()}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className="font-semibold">Status:</span>
+                                <span className="font-medium text-primary">{order.status}</span>
+                            </div>
+                             <div className="flex items-center gap-2">
+                                <span className="font-semibold">Total:</span>
+                                <span className="font-bold">${order.total.toFixed(2)}</span>
+                            </div>
+                        </div>
+                        <Button asChild variant="outline" size="sm" className="mt-4 md:mt-0">
+                            <Link href={`/orders/${order.id}`}>View Order</Link>
+                        </Button>
+                    </CardHeader>
+                    <CardContent className="p-4">
+                        <div className="space-y-4">
+                            {order.items.map(item => (
+                                <div key={item.id} className="flex items-center gap-4">
+                                     <div className="relative w-16 h-16 rounded-md overflow-hidden flex-shrink-0">
+                                        <Image src={item.image} alt={item.name} fill className="object-cover" />
+                                    </div>
+                                    <div className="flex-grow">
+                                        <p className="font-semibold hover:underline">{item.name}</p>
+                                        <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
+                                    </div>
+                                    <p className="font-semibold text-sm">${(item.price * item.quantity).toFixed(2)}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </CardContent>
+                </Card>
+            ))}
+        </div>
+    );
+}
 
 export default function OrdersPage() {
     const [orders] = useState(allOrders);
+    const [activeTab, setActiveTab] = useState("this-month");
+    const [displayedOrders, setDisplayedOrders] = useState<typeof allOrders>([]);
+    const [isPending, startTransition] = useTransition();
 
     const thisMonthOrders = orders.filter(order => {
         const orderDate = new Date(order.date);
@@ -63,62 +123,24 @@ export default function OrdersPage() {
         return orderDate.getMonth() === today.getMonth() && orderDate.getFullYear() === today.getFullYear();
     });
 
-    const OrderList = ({ orders }: { orders: typeof allOrders}) => {
-        if (orders.length === 0) {
-            return (
-                <div className="text-center py-12">
-                    <p className="text-xl text-muted-foreground">You have no orders in this period.</p>
-                </div>
-            )
-        }
-        return (
-            <div className="space-y-6">
-                {orders.map(order => (
-                    <Card key={order.id} className="overflow-hidden">
-                        <CardHeader className="flex flex-col md:flex-row md:justify-between md:items-center p-4 bg-secondary/50 border-b">
-                            <div className="grid gap-1.5 text-sm">
-                                <div className="flex items-center gap-2">
-                                    <span className="font-semibold">Order ID:</span>
-                                    <span className="text-muted-foreground">#{order.id}</span>
-                                </div>
-                                 <div className="flex items-center gap-2">
-                                    <span className="font-semibold">Date:</span>
-                                    <span className="text-muted-foreground">{new Date(order.date).toLocaleDateString()}</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <span className="font-semibold">Status:</span>
-                                    <span className="font-medium text-primary">{order.status}</span>
-                                </div>
-                                 <div className="flex items-center gap-2">
-                                    <span className="font-semibold">Total:</span>
-                                    <span className="font-bold">${order.total.toFixed(2)}</span>
-                                </div>
-                            </div>
-                            <Button asChild variant="outline" size="sm" className="mt-4 md:mt-0">
-                                <Link href={`/orders/${order.id}`}>View Order</Link>
-                            </Button>
-                        </CardHeader>
-                        <CardContent className="p-4">
-                            <div className="space-y-4">
-                                {order.items.map(item => (
-                                    <div key={item.id} className="flex items-center gap-4">
-                                         <div className="relative w-16 h-16 rounded-md overflow-hidden flex-shrink-0">
-                                            <Image src={item.image} alt={item.name} fill className="object-cover" />
-                                        </div>
-                                        <div className="flex-grow">
-                                            <p className="font-semibold hover:underline">{item.name}</p>
-                                            <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
-                                        </div>
-                                        <p className="font-semibold text-sm">${(item.price * item.quantity).toFixed(2)}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
-                ))}
-            </div>
-        );
-    }
+    useEffect(() => {
+        startTransition(() => {
+            if(activeTab === 'this-month') {
+                setDisplayedOrders(thisMonthOrders);
+            } else {
+                setDisplayedOrders(orders);
+            }
+        });
+    }, [activeTab, orders, thisMonthOrders]);
+
+    const handleTabChange = (value: string) => {
+        startTransition(() => {
+            // Simulate a network request
+            setTimeout(() => {
+                setActiveTab(value);
+            }, 500);
+        });
+    };
 
 
   return (
@@ -138,16 +160,19 @@ export default function OrdersPage() {
         </Breadcrumb>
       <h1 className="text-3xl font-bold mb-8">My Orders</h1>
       
-      <Tabs defaultValue="this-month">
+      <Tabs defaultValue="this-month" onValueChange={handleTabChange}>
         <TabsList className="grid w-full grid-cols-2 md:w-[400px]">
           <TabsTrigger value="this-month">This Month</TabsTrigger>
           <TabsTrigger value="all-orders">All Orders</TabsTrigger>
         </TabsList>
-        <TabsContent value="this-month">
-            <OrderList orders={thisMonthOrders} />
-        </TabsContent>
-        <TabsContent value="all-orders">
-            <OrderList orders={orders} />
+        <TabsContent value={activeTab} className="mt-4">
+             {isPending ? (
+                <div className="flex justify-center items-center py-12">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                </div>
+            ) : (
+                <OrderList orders={displayedOrders} />
+            )}
         </TabsContent>
       </Tabs>
     </div>
