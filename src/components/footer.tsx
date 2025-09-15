@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User, Baby, Grip, LogIn, LogOut, UserPlus, Shield, ShoppingCart, QrCode } from "lucide-react";
+import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User, Baby, Grip, LogIn, LogOut, UserPlus, Shield, ShoppingCart, QrCode, ScanLine, MoreHorizontal } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { Button } from "./ui/button";
 import { useAuth } from "@/lib/auth";
@@ -39,8 +39,12 @@ export default function Footer() {
     { href: "/admin", label: "Dashboard", icon: Home },
     { href: "/admin/products", label: "Products", icon: Package },
     { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
-    { href: "/admin/qr-generator", label: "QR Generate", icon: QrCode },
   ];
+
+  const adminMoreNavItems = [
+     { href: "/admin/qr-generator", label: "QR Generate", icon: QrCode },
+     { href: "/admin/qr-scanner", label: "QR Scan", icon: ScanLine },
+  ]
 
   const handleAdminLogout = () => {
     logout();
@@ -114,10 +118,38 @@ export default function Footer() {
                         <span className="text-xs text-center">{label}</span>
                     </Link>
                 ))}
-                 <Button variant="ghost" onClick={handleAdminLogout} className="flex flex-col items-center h-auto text-destructive hover:text-destructive-foreground p-2 gap-1">
-                    <LogOut className="h-6 w-6" />
-                    <span className="text-xs">Logout</span>
-                 </Button>
+                 <Sheet>
+                    <SheetTrigger asChild>
+                        <Button variant="ghost" className="flex flex-col items-center h-auto text-muted-foreground hover:text-primary px-2 gap-1 w-20">
+                            <MoreHorizontal className="h-6 w-6"/>
+                            <span className="text-xs">More</span>
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent side="bottom" className="h-auto">
+                         <SheetHeader>
+                            <SheetTitle className="mb-4 text-center">More Options</SheetTitle>
+                        </SheetHeader>
+                        <div className="grid grid-cols-3 gap-4">
+                            {adminMoreNavItems.map(({ href, label, icon: Icon }) => (
+                                <SheetClose asChild key={label}>
+                                    <Link href={href} className={cn(
+                                        "flex flex-col items-center p-2 rounded-lg gap-1",
+                                         pathname === href ? "bg-secondary text-primary font-semibold" : "text-muted-foreground"
+                                    )}>
+                                        <Icon className="h-6 w-6"/>
+                                        <span className="text-sm text-center">{label}</span>
+                                    </Link>
+                                </SheetClose>
+                            ))}
+                            <SheetClose asChild>
+                                 <Button variant="ghost" onClick={handleAdminLogout} className="flex flex-col items-center h-auto text-destructive hover:text-destructive-foreground p-2 gap-1">
+                                    <LogOut className="h-6 w-6" />
+                                    <span className="text-sm">Logout</span>
+                                 </Button>
+                            </SheetClose>
+                        </div>
+                    </SheetContent>
+                </Sheet>
                 </>
             ) : (
             <>
@@ -240,9 +272,3 @@ export default function Footer() {
     </>
   );
 }
-
-    
-
-    
-
-    
