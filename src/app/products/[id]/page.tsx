@@ -13,6 +13,13 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import ProductDetailsClient from './product-details-client';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 export default function ProductPage({ params }: { params: { id: string } }) {
   const productId = parseInt(params.id, 10);
@@ -51,33 +58,47 @@ export default function ProductPage({ params }: { params: { id: string } }) {
       {/* Related Products */}
       <div className="mt-24">
         <h2 className="text-3xl font-bold text-center mb-12">You Might Also Like</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
-            {relatedProducts.map((relatedProduct) => (
-              <Card key={relatedProduct.id} className="overflow-hidden group">
-                <CardContent className="p-0">
-                   <Link href={`/products/${relatedProduct.id}`}>
-                    <div className="relative w-full h-80">
-                      <Image
-                        src={relatedProduct.image}
-                        alt={relatedProduct.name}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                        data-ai-hint="related fashion product"
-                      />
-                    </div>
-                  </Link>
-                  <div className="p-4">
-                    <h3 className="font-semibold text-lg">{relatedProduct.name}</h3>
-                    <p className="text-muted-foreground mt-1">{relatedProduct.category}</p>
-                    <p className="font-bold mt-2">${relatedProduct.price.toFixed(2)}</p>
-                    <Button asChild className="mt-4 w-full">
-                      <Link href={`/products/${relatedProduct.id}`}>View Product</Link>
-                    </Button>
+        <Carousel
+            opts={{
+              align: "start",
+              loop: true,
+            }}
+            className="w-full"
+          >
+            <CarouselContent>
+              {relatedProducts.map((relatedProduct) => (
+                <CarouselItem key={relatedProduct.id} className="sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
+                  <div className="p-1">
+                  <Card className="overflow-hidden group">
+                    <CardContent className="p-0">
+                      <Link href={`/products/${relatedProduct.id}`}>
+                        <div className="relative w-full h-80">
+                          <Image
+                            src={relatedProduct.image}
+                            alt={relatedProduct.name}
+                            fill
+                            className="object-cover group-hover:scale-105 transition-transform duration-300"
+                            data-ai-hint="related fashion product"
+                          />
+                        </div>
+                      </Link>
+                      <div className="p-4">
+                        <h3 className="font-semibold text-lg">{relatedProduct.name}</h3>
+                        <p className="text-muted-foreground mt-1">{relatedProduct.category}</p>
+                        <p className="font-bold mt-2">${relatedProduct.price.toFixed(2)}</p>
+                        <Button asChild className="mt-4 w-full">
+                          <Link href={`/products/${relatedProduct.id}`}>View Product</Link>
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
                   </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="hidden md:flex" />
+            <CarouselNext className="hidden md:flex" />
+          </Carousel>
        </div>
     </div>
   );

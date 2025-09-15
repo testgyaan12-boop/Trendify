@@ -5,6 +5,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { productsWithSingleImage as products } from "@/lib/products";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, Award, Clock, PackageCheck } from "lucide-react";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 export default function Home() {
   const featuredProducts = products.slice(0, 4);
@@ -102,33 +109,47 @@ export default function Home() {
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-12">New Arrivals</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
-            {newArrivals.map((product) => (
-              <Card key={product.id} className="overflow-hidden group">
-                <CardContent className="p-0">
-                  <Link href={`/products/${product.id}`}>
-                    <div className="relative w-full h-80">
-                      <Image
-                        src={product.image}
-                        alt={product.name}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                        data-ai-hint="new fashion product"
-                      />
-                    </div>
-                  </Link>
-                   <div className="p-4">
-                    <h3 className="font-semibold text-lg">{product.name}</h3>
-                    <p className="text-muted-foreground mt-1">{product.category}</p>
-                    <p className="font-bold mt-2">${product.price.toFixed(2)}</p>
-                    <Button asChild className="mt-4 w-full">
-                      <Link href={`/products/${product.id}`}>View Product</Link>
-                    </Button>
+          <Carousel
+            opts={{
+              align: "start",
+              loop: true,
+            }}
+            className="w-full"
+          >
+            <CarouselContent>
+              {newArrivals.map((product) => (
+                <CarouselItem key={product.id} className="sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
+                  <div className="p-1">
+                  <Card className="overflow-hidden group">
+                    <CardContent className="p-0">
+                      <Link href={`/products/${product.id}`}>
+                        <div className="relative w-full h-80">
+                          <Image
+                            src={product.image}
+                            alt={product.name}
+                            fill
+                            className="object-cover group-hover:scale-105 transition-transform duration-300"
+                            data-ai-hint="new fashion product"
+                          />
+                        </div>
+                      </Link>
+                      <div className="p-4">
+                        <h3 className="font-semibold text-lg">{product.name}</h3>
+                        <p className="text-muted-foreground mt-1">{product.category}</p>
+                        <p className="font-bold mt-2">${product.price.toFixed(2)}</p>
+                        <Button asChild className="mt-4 w-full">
+                          <Link href={`/products/${product.id}`}>View Product</Link>
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
                   </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="hidden md:flex" />
+            <CarouselNext className="hidden md:flex" />
+          </Carousel>
         </div>
       </section>
 
