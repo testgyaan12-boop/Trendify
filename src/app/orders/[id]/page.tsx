@@ -70,13 +70,14 @@ type Order = NonNullable<ReturnType<typeof getOrderDetails>>;
 
 export default function OrderPage({ params }: { params: { id: string } }) {
     const [order, setOrder] = useState<Order | null>(null);
+    const orderId = params.id;
 
     useEffect(() => {
-        if(params.id) {
-            const orderDetails = getOrderDetails(params.id);
+        if(orderId) {
+            const orderDetails = getOrderDetails(orderId);
             setOrder(orderDetails);
         }
-    }, [params.id]);
+    }, [orderId]);
 
 
     const handleDownloadInvoice = () => {
@@ -266,4 +267,5 @@ export default function OrderPage({ params }: { params: { id: string } }) {
         </div>
     );
 
+    
     
