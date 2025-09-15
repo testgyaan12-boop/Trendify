@@ -44,14 +44,31 @@ export default function QrScannerPage() {
     }, []);
 
     useEffect(() => {
-        // This effect runs only when scannedData changes, preventing unnecessary writes on initial load.
-        if (scannedData.length > 0 || localStorage.getItem(LOCAL_STORAGE_KEY) !== null) {
-            try {
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(scannedData));
-            } catch (error) {
-                console.error("Failed to save scanned data to local storage", error);
+        // This effect runs only when scannedData changes OR when the page unloads with no data (to clear it)
+        const handleBeforeUnload = () => {
+            if (scannedData.length === 0) {
+                 localStorage.removeItem(LOCAL_STORAGE_KEY);
             }
+        };
+
+        window.addEventListener('beforeunload', handleBeforeUnload);
+
+        try {
+            if (scannedData.length > 0) {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(scannedData));
+            } else {
+                // If the array becomes empty, remove it from local storage
+                if (localStorage.getItem(LOCAL_STORAGE_KEY)) {
+                     localStorage.removeItem(LOCAL_STORAGE_KEY);
+                }
+            }
+        } catch (error) {
+            console.error("Failed to save scanned data to local storage", error);
         }
+
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
     }, [scannedData]);
 
 
@@ -108,6 +125,8 @@ export default function QrScannerPage() {
                     setScannedData(prev => [newScannedProduct, ...prev]);
                     toast.success(`Scanned: ${parsedData.name}`);
                     return true;
+                } else {
+                    toast.info(`Already scanned: ${parsedData.name}`);
                 }
             }
         } catch (e) {
@@ -122,6 +141,8 @@ export default function QrScannerPage() {
                setScannedData(prev => [newScannedProduct, ...prev]);
                toast.info(`Scanned: ${data}`);
                return true;
+           } else {
+                toast.info(`Already scanned: ${data}`);
            }
         }
         return false;
@@ -143,7 +164,9 @@ export default function QrScannerPage() {
                 });
 
                 if (code) {
-                    processQrCodeData(code.data);
+                   if(processQrCodeData(code.data)){
+                        stopScanning(); // Stop after a successful scan
+                   }
                 }
             }
         }
@@ -293,3 +316,5 @@ export default function QrScannerPage() {
         </div>
     );
 }
+
+    
