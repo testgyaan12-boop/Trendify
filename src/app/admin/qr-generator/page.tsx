@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { productsWithSingleImage as products, Product } from "@/lib/products";
-import { ChevronDown, Loader2, QrCode } from "lucide-react";
+import { ChevronDown, Loader2, QrCode, Share2 } from "lucide-react";
 import QRCode from 'qrcode';
 import Image from "next/image";
 import { toast } from "sonner";
@@ -45,7 +45,10 @@ export default function QrGeneratorPage() {
                 category: selectedProduct.category,
                 // Add any other details you want in the QR code
             };
-            const qrCodeUrl = await QRCode.toDataURL(JSON.stringify(productData));
+            const qrCodeUrl = await QRCode.toDataURL(JSON.stringify(productData), {
+                width: 512,
+                margin: 2,
+            });
             
             setGeneratedCodes(prev => [
                 { product: selectedProduct, qrCodeUrl, timestamp: new Date() },
@@ -58,6 +61,36 @@ export default function QrGeneratorPage() {
             toast.error("Failed to generate QR Code.");
         } finally {
             setIsGenerating(false);
+        }
+    };
+
+    const handleShare = async (code: GeneratedCode) => {
+        if (!navigator.share) {
+            toast.error("Sharing is not supported on your device or browser.");
+            return;
+        }
+        
+        try {
+            const response = await fetch(code.qrCodeUrl);
+            const blob = await response.blob();
+            const filename = `${code.product.name.replace(/\s+/g, '_').toLowerCase()}_qrcode.png`;
+            const file = new File([blob], filename, { type: blob.type });
+
+            const shareData = {
+                title: `QR Code for ${code.product.name}`,
+                text: `Here is the QR code for the product: ${code.product.name}`,
+                files: [file],
+            };
+
+            if (navigator.canShare && navigator.canShare(shareData)) {
+                await navigator.share(shareData);
+                toast.success("QR Code shared successfully!");
+            } else {
+                 toast.error("This file cannot be shared.");
+            }
+        } catch (error) {
+            console.error("Sharing failed:", error);
+            toast.error("Could not share the QR Code.");
         }
     };
 
@@ -151,15 +184,21 @@ export default function QrGeneratorPage() {
                                                         </TableRow>
                                                     </TableBody>
                                                 </Table>
-                                                <Button variant="outline" size="sm" className="mt-4" onClick={() => {
-                                                    const link = document.createElement('a');
-                                                    link.href = code.qrCodeUrl;
-                                                    link.download = `${code.product.name.replace(/\s+/g, '_').toLowerCase()}_qrcode.png`;
-                                                    link.click();
-                                                    toast.success("QR Code download started.");
-                                                }}>
-                                                    Download QR Code
-                                                </Button>
+                                                <div className="flex flex-wrap gap-2 mt-4">
+                                                    <Button variant="outline" size="sm" onClick={() => {
+                                                        const link = document.createElement('a');
+                                                        link.href = code.qrCodeUrl;
+                                                        link.download = `${code.product.name.replace(/\s+/g, '_').toLowerCase()}_qrcode.png`;
+                                                        link.click();
+                                                        toast.success("QR Code download started.");
+                                                    }}>
+                                                        Download QR Code
+                                                    </Button>
+                                                    <Button variant="outline" size="sm" onClick={() => handleShare(code)}>
+                                                        <Share2 className="mr-2 h-4 w-4" />
+                                                        Share QR Code
+                                                    </Button>
+                                                </div>
                                             </div>
                                         </div>
                                     </AccordionContent>
