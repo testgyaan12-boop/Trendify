@@ -6,6 +6,7 @@ import { Home, Package, Shield, ShoppingCart } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
 
 const AdminFooter = () => {
     const pathname = usePathname();
@@ -38,19 +39,22 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const { isAdmin, isLoading } = useAuth();
   const [isAuthorized, setIsAuthorized] = useState(false);
 
   useEffect(() => {
-    const isAdmin = localStorage.getItem('isAdmin') === 'true';
-    if (!isAdmin) {
-      router.replace('/admin/login');
-    } else {
-      setIsAuthorized(true);
+    if (!isLoading) {
+      if (!isAdmin) {
+        router.replace('/login/admin');
+      } else {
+        setIsAuthorized(true);
+      }
     }
-  }, [router]);
+  }, [isAdmin, isLoading, router]);
 
-  if (!isAuthorized) {
-    // You can show a loader here
+  if (isLoading || !isAuthorized) {
+    // You can show a global loader here, or a blank screen.
+    // Returning null is fine for initial loads.
     return null;
   }
 

@@ -1,23 +1,39 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 interface AuthContextType {
     isLoggedIn: boolean;
+    isAdmin: boolean;
+    isLoading: boolean;
     login: () => void;
     logout: () => void;
+    loginAdmin: () => void;
+    logoutAdmin: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [isAdmin, setIsAdmin] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
 
      useEffect(() => {
-        // This effect runs only on the client side
-        const storedAuth = localStorage.getItem('isLoggedIn');
-        if (storedAuth === 'true') {
-            setIsLoggedIn(true);
+        try {
+            const storedAuth = localStorage.getItem('isLoggedIn');
+            if (storedAuth === 'true') {
+                setIsLoggedIn(true);
+            }
+            const storedAdminAuth = localStorage.getItem('isAdmin');
+             if (storedAdminAuth === 'true') {
+                setIsAdmin(true);
+            }
+        } catch (error) {
+            console.error("Failed to access localStorage", error);
+        } finally {
+            setIsLoading(false);
         }
     }, []);
 
@@ -31,8 +47,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setIsLoggedIn(false);
     };
 
+    const loginAdmin = () => {
+        localStorage.setItem('isAdmin', 'true');
+        setIsAdmin(true);
+    };
+
+    const logoutAdmin = () => {
+        localStorage.removeItem('isAdmin');
+        setIsAdmin(false);
+    };
+
     return (
-        <AuthContext.Provider value={{ isLoggedIn, login, logout }}>
+        <AuthContext.Provider value={{ isLoggedIn, isAdmin, isLoading, login, logout, loginAdmin, logoutAdmin }}>
             {children}
         </AuthContext.Provider>
     );

@@ -15,18 +15,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Lock } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 
 const ADMIN_CODE = "123456"; // In a real app, this should be a secure secret
 
 export default function AdminLoginPage() {
   const [code, setCode] = useState("");
   const router = useRouter();
+  const { loginAdmin } = useAuth();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (code === ADMIN_CODE) {
-      // In a real app, you'd set a secure, http-only cookie or token
-      localStorage.setItem("isAdmin", "true");
+      loginAdmin();
       toast.success("Welcome, Admin!");
       router.push("/admin");
     } else {

@@ -29,7 +29,7 @@ const FemaleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 
 export default function Footer() {
-  const { isLoggedIn, logout } = useAuth();
+  const { isLoggedIn, logout, isAdmin } = useAuth();
   
   return (
     <>
@@ -157,8 +157,8 @@ export default function Footer() {
                                     <span className="font-medium text-sm">Orders</span>
                                 </Link>
                             </SheetClose>
-                             <SheetClose asChild>
-                                <Link href="/admin" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                            <SheetClose asChild>
+                                <Link href={isAdmin ? "/admin" : "/login/admin"} className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
                                     <Shield className="h-6 w-6" />
                                     <span className="font-medium text-sm">Admin</span>
                                 </Link>
@@ -182,6 +182,12 @@ export default function Footer() {
                                 <Link href="/signup" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
                                     <UserPlus className="h-6 w-6" />
                                     <span className="font-medium text-sm">Sign Up</span>
+                                </Link>
+                            </SheetClose>
+                              <SheetClose asChild>
+                                <Link href="/login/admin" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                    <Shield className="h-6 w-6" />
+                                    <span className="font-medium text-sm">Admin</span>
                                 </Link>
                             </SheetClose>
                         </div>
