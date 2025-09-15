@@ -4,13 +4,14 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { productsWithSingleImage as products } from "@/lib/products";
-import { MoreHorizontal, ArrowUpRight, ChevronDown } from "lucide-react";
+import { MoreHorizontal, ArrowUpRight, ChevronDown, Copy, Search } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuRadioGroup, DropdownMenuRadioItem } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 
 
 const initialOrders = [
@@ -34,6 +35,15 @@ const getStatusBadgeVariant = (status: OrderStatus) => {
 
 export default function AdminOrdersPage() {
     const [orders, setOrders] = useState(initialOrders);
+    const [searchQuery, setSearchQuery] = useState("");
+
+    const filteredOrders = useMemo(() => {
+        return orders.filter(order =>
+            order.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            order.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            order.id.includes(searchQuery)
+        );
+    }, [orders, searchQuery]);
 
     const handleStatusChange = (orderId: string, newStatus: OrderStatus) => {
         setOrders(prevOrders => 
@@ -43,23 +53,35 @@ export default function AdminOrdersPage() {
         );
         toast.success(`Order #${orderId} status updated to ${newStatus}.`);
     };
+    
+    const handleCopy = (id: string) => {
+        navigator.clipboard.writeText(id);
+        toast.success(`Order ID #${id} copied to clipboard!`);
+    }
 
     return (
          <div className="flex-grow p-4 md:p-8">
             <Card>
-                <CardHeader className="flex flex-row items-center">
-                    <div className="grid gap-2">
-                        <CardTitle>Orders</CardTitle>
-                        <CardDescription>Manage customer orders and update their status.</CardDescription>
+                <CardHeader>
+                    <CardTitle>Orders</CardTitle>
+                    <CardDescription>Manage customer orders and update their status.</CardDescription>
+                     <div className="relative mt-4">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            placeholder="Search by customer, email, or order ID..."
+                            className="pl-9 w-full sm:w-80"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
                     </div>
                 </CardHeader>
                 <CardContent>
                     {/* Mobile View: Card Layout */}
                     <div className="grid gap-4 sm:hidden">
-                        {orders.map((order) => (
+                        {filteredOrders.map((order) => (
                             <Card key={order.id}>
-                                <CardHeader className="p-4">
-                                    <div className="flex items-center justify-between">
+                                <CardHeader className="p-4 flex flex-col gap-2">
+                                     <div className="flex items-center justify-between">
                                         <div>
                                             <p className="font-semibold">{order.customer}</p>
                                             <p className="text-sm text-muted-foreground">{order.email}</p>
@@ -67,6 +89,12 @@ export default function AdminOrdersPage() {
                                          <Link href={`/orders/${order.id}`}>
                                             <Button variant="outline" size="icon"><ArrowUpRight className="h-4 w-4"/></Button>
                                         </Link>
+                                    </div>
+                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                        <span>#{order.id}</span>
+                                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleCopy(order.id)}>
+                                            <Copy className="h-3 w-3" />
+                                        </Button>
                                     </div>
                                 </CardHeader>
                                 <CardContent className="p-4 pt-0 text-sm">
@@ -112,7 +140,7 @@ export default function AdminOrdersPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                           {orders.map(order => (
+                           {filteredOrders.map(order => (
                              <TableRow key={order.id}>
                                 <TableCell>
                                     <div className="font-medium">{order.customer}</div>
