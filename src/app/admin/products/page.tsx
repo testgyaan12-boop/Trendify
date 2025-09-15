@@ -1,15 +1,79 @@
 
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { productsWithSingleImage as products } from "@/lib/products";
+import { productsWithSingleImage as products, Product } from "@/lib/products";
 import Image from "next/image";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
+import { useState } from "react";
+
+
+const ProductRowActions = ({ product }: { product: Product}) => {
+
+    const handleDelete = () => {
+        // In a real app, you would make an API call to delete the product
+        toast.success(`Product "${product.name}" has been deleted.`);
+    }
+
+    return (
+        <AlertDialog>
+            <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button aria-haspopup="true" size="icon" variant="ghost">
+                <MoreHorizontal className="h-4 w-4" />
+                <span className="sr-only">Toggle menu</span>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuItem asChild>
+                    <Link href={`/admin/products/edit/${product.id}`}>Edit</Link>
+                </DropdownMenuItem>
+                 <AlertDialogTrigger asChild>
+                    <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive focus:text-destructive-foreground focus:bg-destructive">
+                        Delete
+                    </DropdownMenuItem>
+                </AlertDialogTrigger>
+            </DropdownMenuContent>
+            </DropdownMenu>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete the product
+                    <span className="font-semibold"> {product.name}</span>.
+                </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+    );
+}
+
 
 export default function AdminProductsPage() {
+     const [productList, setProductList] = useState(products);
+
     return (
         <div className="flex-grow p-4 md:p-8">
             <Card>
@@ -28,7 +92,7 @@ export default function AdminProductsPage() {
                 <CardContent>
                      {/* Mobile View: Card Layout */}
                     <div className="grid grid-cols-1 gap-4 sm:hidden">
-                        {products.map(product => (
+                        {productList.map(product => (
                             <Card key={product.id}>
                                 <CardHeader className="flex flex-row gap-4 items-start p-4">
                                     <div className="relative w-20 h-20 flex-shrink-0">
@@ -42,24 +106,15 @@ export default function AdminProductsPage() {
                                     <div className="flex-grow">
                                         <p className="font-semibold">{product.name}</p>
                                         <p className="text-sm text-muted-foreground">${product.price.toFixed(2)}</p>
-                                        <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{product.description}</p>
+                                        <div className="flex items-center gap-2 mt-2">
+                                            <Badge variant={product.status === 'Live' ? 'default' : 'secondary'}>{product.status}</Badge>
+                                            <Badge variant={product.availability === 'In Stock' ? 'secondary' : 'outline'}>{product.availability}</Badge>
+                                        </div>
                                     </div>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button aria-haspopup="true" size="icon" variant="ghost">
-                                            <MoreHorizontal className="h-4 w-4" />
-                                            <span className="sr-only">Toggle menu</span>
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                            <DropdownMenuItem>Edit</DropdownMenuItem>
-                                            <DropdownMenuItem>Delete</DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                                    <ProductRowActions product={product} />
                                 </CardHeader>
                                 <CardContent className="p-4 pt-0">
-                                    <Badge variant="outline">{product.category}</Badge>
+                                     <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{product.description}</p>
                                 </CardContent>
                             </Card>
                         ))}
@@ -73,7 +128,8 @@ export default function AdminProductsPage() {
                                 <span className="sr-only">Image</span>
                             </TableHead>
                             <TableHead>Name</TableHead>
-                            <TableHead>Category</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead>Availability</TableHead>
                             <TableHead>Price</TableHead>
                             <TableHead>
                                 <span className="sr-only">Actions</span>
@@ -81,7 +137,7 @@ export default function AdminProductsPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {products.map(product => (
+                            {productList.map(product => (
                                 <TableRow key={product.id}>
                                     <TableCell>
                                         <Image
@@ -94,23 +150,14 @@ export default function AdminProductsPage() {
                                     </TableCell>
                                     <TableCell className="font-medium">{product.name}</TableCell>
                                     <TableCell>
-                                        <Badge variant="outline">{product.category}</Badge>
+                                        <Badge variant={product.status === 'Live' ? 'default' : 'secondary'}>{product.status}</Badge>
+                                    </TableCell>
+                                     <TableCell>
+                                        <Badge variant={product.availability === 'In Stock' ? 'secondary' : 'outline'}>{product.availability}</Badge>
                                     </TableCell>
                                     <TableCell>${product.price.toFixed(2)}</TableCell>
                                     <TableCell>
-                                        <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button aria-haspopup="true" size="icon" variant="ghost">
-                                            <MoreHorizontal className="h-4 w-4" />
-                                            <span className="sr-only">Toggle menu</span>
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                            <DropdownMenuItem>Edit</DropdownMenuItem>
-                                            <DropdownMenuItem>Delete</DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                        </DropdownMenu>
+                                        <ProductRowActions product={product} />
                                     </TableCell>
                                 </TableRow>
                             ))}

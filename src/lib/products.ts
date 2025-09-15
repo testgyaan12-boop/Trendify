@@ -6,6 +6,8 @@ export interface Product {
   images: string[];
   description: string;
   sizes: string[];
+  status: 'Live' | 'Draft';
+  availability: 'In Stock' | 'Out of Stock';
   reviews: {
     author: string;
     rating: number;
@@ -49,6 +51,8 @@ export const products: Product[] = [
     ],
     description: 'A timeless classic for everyday wear. Made from 100% premium cotton for ultimate comfort.',
     sizes: ['S', 'M', 'L', 'XL'],
+    status: 'Live',
+    availability: 'In Stock',
     reviews: dummyReviews,
     shippingReturns: dummyShipping,
   },
@@ -65,6 +69,8 @@ export const products: Product[] = [
     ],
     description: 'A perfect fit that flatters your figure. Crafted with a bit of stretch for all-day comfort.',
     sizes: ['XS', 'S', 'M', 'L'],
+    status: 'Live',
+    availability: 'In Stock',
     reviews: dummyReviews,
     shippingReturns: dummyShipping,
   },
@@ -81,6 +87,8 @@ export const products: Product[] = [
     ],
     description: 'Keep your little one warm and stylish with this cozy fleece hoodie.',
     sizes: ['2T', '3T', '4T', '5T'],
+    status: 'Live',
+    availability: 'Out of Stock',
     reviews: dummyReviews,
     shippingReturns: dummyShipping,
   },
@@ -97,6 +105,8 @@ export const products: Product[] = [
     ],
     description: 'Smart and casual, perfect for any occasion. Breathable pique fabric.',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    status: 'Draft',
+    availability: 'In Stock',
     reviews: dummyReviews,
     shippingReturns: dummyShipping,
   },
@@ -113,6 +123,8 @@ export const products: Product[] = [
     ],
     description: 'Light and breezy for those hot summer days. Features a beautiful floral print.',
     sizes: ['S', 'M', 'L'],
+    status: 'Live',
+    availability: 'In Stock',
     reviews: dummyReviews,
     shippingReturns: dummyShipping,
   },
@@ -129,6 +141,8 @@ export const products: Product[] = [
     ],
     description: 'Fun and comfy for a good night\'s sleep. Made with soft, organic cotton.',
     sizes: ['2T', '3T', '4T', '5T'],
+    status: 'Live',
+    availability: 'In Stock',
     reviews: dummyReviews,
     shippingReturns: dummyShipping,
   },
@@ -145,6 +159,8 @@ export const products: Product[] = [
     ],
     description: 'Stylish and comfortable for a relaxed look. Perfect for warm weather.',
     sizes: ['30', '32', '34', '36', '38'],
+    status: 'Live',
+    availability: 'Out of Stock',
     reviews: dummyReviews,
     shippingReturns: dummyShipping,
   },
@@ -161,6 +177,8 @@ export const products: Product[] = [
     ],
     description: 'An elegant top for work or a night out. Features delicate lace detailing.',
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    status: 'Draft',
+    availability: 'In Stock',
     reviews: dummyReviews,
     shippingReturns: dummyShipping,
   }

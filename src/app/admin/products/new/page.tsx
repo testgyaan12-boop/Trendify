@@ -45,32 +45,62 @@ export default function AddProductPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="grid gap-6">
-            <div className="grid gap-3">
-              <Label htmlFor="name">Product Name</Label>
-              <Input id="name" type="text" placeholder="e.g. Classic Tee" required />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid gap-3">
+                    <Label htmlFor="name">Product Name</Label>
+                    <Input id="name" type="text" placeholder="e.g. Classic Tee" required />
+                </div>
+                <div className="grid gap-3">
+                    <Label htmlFor="price">Price</Label>
+                    <Input id="price" type="number" placeholder="e.g. 29.99" required step="0.01" />
+                </div>
             </div>
 
             <div className="grid gap-3">
               <Label>Category</Label>
-              <RadioGroup defaultValue="men" className="flex flex-col sm:flex-row gap-4">
+              <RadioGroup defaultValue="Men" className="flex flex-col sm:flex-row gap-4">
                 <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="men" id="r-men" />
+                    <RadioGroupItem value="Men" id="r-men" />
                     <Label htmlFor="r-men">Men</Label>
                 </div>
                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="women" id="r-women" />
+                    <RadioGroupItem value="Women" id="r-women" />
                     <Label htmlFor="r-women">Women</Label>
                 </div>
                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="kids" id="r-kids" />
+                    <RadioGroupItem value="Kids" id="r-kids" />
                     <Label htmlFor="r-kids">Kids</Label>
                 </div>
               </RadioGroup>
             </div>
-            
-            <div className="grid gap-3">
-              <Label htmlFor="price">Price</Label>
-              <Input id="price" type="number" placeholder="e.g. 29.99" required step="0.01" />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                 <div className="grid gap-3">
+                    <Label>Status</Label>
+                    <RadioGroup defaultValue="Live" className="flex gap-4">
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="Live" id="r-live" />
+                            <Label htmlFor="r-live">Live</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="Draft" id="r-draft" />
+                            <Label htmlFor="r-draft">Draft</Label>
+                        </div>
+                    </RadioGroup>
+                </div>
+                 <div className="grid gap-3">
+                    <Label>Availability</Label>
+                    <RadioGroup defaultValue="In Stock" className="flex gap-4">
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="In Stock" id="r-in-stock" />
+                            <Label htmlFor="r-in-stock">In Stock</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="Out of Stock" id="r-out-of-stock" />
+                            <Label htmlFor="r-out-of-stock">Out of Stock</Label>
+                        </div>
+                    </RadioGroup>
+                </div>
             </div>
 
             <div className="grid gap-3">
