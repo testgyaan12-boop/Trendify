@@ -42,6 +42,7 @@ export default function AdminProductsPage() {
                                     <div className="flex-grow">
                                         <p className="font-semibold">{product.name}</p>
                                         <p className="text-sm text-muted-foreground">${product.price.toFixed(2)}</p>
+                                        <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{product.description}</p>
                                     </div>
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>

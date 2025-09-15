@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -84,7 +85,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                       </Link>
                       <div className="p-4">
                         <h3 className="font-semibold text-lg">{relatedProduct.name}</h3>
-                        <p className="text-muted-foreground mt-1">{relatedProduct.category}</p>
+                        <p className="text-sm text-muted-foreground mt-1 line-clamp-2 h-10">{relatedProduct.description}</p>
                         <p className="font-bold mt-2">${relatedProduct.price.toFixed(2)}</p>
                         <Button asChild className="mt-4 w-full">
                           <Link href={`/products/${relatedProduct.id}`}>View Product</Link>
