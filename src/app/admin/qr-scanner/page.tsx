@@ -14,8 +14,11 @@ interface ScannedProduct {
     name: string;
     price: number;
     category: string;
-    scannedAt: Date;
+    scannedAt: string; // Store as ISO string
 }
+
+const LOCAL_STORAGE_KEY = 'scannedQRCodes';
+
 
 export default function QrScannerPage() {
     const videoRef = useRef<HTMLVideoElement>(null);
@@ -26,11 +29,31 @@ export default function QrScannerPage() {
     const [isCameraLoading, setIsCameraLoading] = useState<boolean>(true);
     const animationFrameId = useRef<number>();
 
+     useEffect(() => {
+        try {
+            const storedScans = localStorage.getItem(LOCAL_STORAGE_KEY);
+            if (storedScans) {
+                setScannedData(JSON.parse(storedScans));
+            }
+        } catch (error) {
+            console.error("Failed to load scanned data from local storage", error);
+            toast.error("Could not load previously scanned items.");
+        }
+    }, []);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(scannedData));
+        } catch (error) {
+            console.error("Failed to save scanned data to local storage", error);
+        }
+    }, [scannedData]);
+
+
     const initializeCamera = async () => {
         setIsCameraLoading(true);
         setHasCameraPermission(null);
 
-        // Stop any existing stream before requesting a new one
         if (videoRef.current && videoRef.current.srcObject) {
             const stream = videoRef.current.srcObject as MediaStream;
             stream.getTracks().forEach(track => track.stop());
@@ -90,7 +113,7 @@ export default function QrScannerPage() {
                             if(!scannedData.some(p => p.id === parsedData.id)) {
                                 const newScannedProduct: ScannedProduct = {
                                     ...parsedData,
-                                    scannedAt: new Date(),
+                                    scannedAt: new Date().toISOString(),
                                 };
                                 setScannedData(prev => [newScannedProduct, ...prev]);
                                 toast.success(`Scanned: ${parsedData.name}`);
@@ -103,7 +126,7 @@ export default function QrScannerPage() {
                                name: code.data,
                                price: 0,
                                category: 'Unknown',
-                               scannedAt: new Date()
+                               scannedAt: new Date().toISOString()
                            }
                            setScannedData(prev => [newScannedProduct, ...prev]);
                            toast.info(`Scanned: ${code.data}`);
@@ -202,8 +225,8 @@ export default function QrScannerPage() {
                                     <TableRow key={item.id}>
                                         <TableCell className="font-medium">{item.name}</TableCell>
                                         <TableCell>{item.category}</TableCell>
-                                        <TableCell className="text-right">₹{item.price.toFixed(2)}</TableCell>
-                                        <TableCell>{item.scannedAt.toLocaleTimeString()}</TableCell>
+                                        <TableCell className="text-right">₹{item.price > 0 ? item.price.toFixed(2) : "N/A"}</TableCell>
+                                        <TableCell>{new Date(item.scannedAt).toLocaleTimeString()}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>

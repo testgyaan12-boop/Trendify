@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -22,13 +22,35 @@ import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 interface GeneratedCode {
     product: Product;
     qrCodeUrl: string;
-    timestamp: Date;
+    timestamp: string; // Store as ISO string for easier serialization
 }
+
+const LOCAL_STORAGE_KEY = 'generatedQRCodes';
 
 export default function QrGeneratorPage() {
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
     const [generatedCodes, setGeneratedCodes] = useState<GeneratedCode[]>([]);
     const [isGenerating, setIsGenerating] = useState(false);
+
+    useEffect(() => {
+        try {
+            const storedCodes = localStorage.getItem(LOCAL_STORAGE_KEY);
+            if (storedCodes) {
+                setGeneratedCodes(JSON.parse(storedCodes));
+            }
+        } catch (error) {
+            console.error("Failed to load QR codes from local storage", error);
+            toast.error("Could not load previously generated QR codes.");
+        }
+    }, []);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(generatedCodes));
+        } catch (error) {
+            console.error("Failed to save QR codes to local storage", error);
+        }
+    }, [generatedCodes]);
 
     const handleGenerate = async () => {
         if (!selectedProduct) {
@@ -43,7 +65,6 @@ export default function QrGeneratorPage() {
                 name: selectedProduct.name,
                 price: selectedProduct.price,
                 category: selectedProduct.category,
-                // Add any other details you want in the QR code
             };
             const qrCodeUrl = await QRCode.toDataURL(JSON.stringify(productData), {
                 width: 512,
@@ -51,7 +72,7 @@ export default function QrGeneratorPage() {
             });
             
             setGeneratedCodes(prev => [
-                { product: selectedProduct, qrCodeUrl, timestamp: new Date() },
+                { product: selectedProduct, qrCodeUrl, timestamp: new Date().toISOString() },
                 ...prev,
             ]);
             toast.success(`QR Code generated for ${selectedProduct.name}`);
@@ -145,7 +166,7 @@ export default function QrGeneratorPage() {
                     {generatedCodes.length > 0 ? (
                          <Accordion type="single" collapsible className="w-full">
                             {generatedCodes.map((code, index) => (
-                                <AccordionItem value={`item-${index}`} key={code.timestamp.toISOString()}>
+                                <AccordionItem value={`item-${index}`} key={code.timestamp}>
                                     <AccordionTrigger>
                                         <div className="flex items-center gap-4">
                                             <div className="w-12 h-12 relative flex-shrink-0 hidden sm:block">
@@ -153,7 +174,7 @@ export default function QrGeneratorPage() {
                                             </div>
                                             <div className="text-left">
                                                 <p className="font-semibold">{code.product.name}</p>
-                                                <p className="text-sm text-muted-foreground">Generated: {code.timestamp.toLocaleString()}</p>
+                                                <p className="text-sm text-muted-foreground">Generated: {new Date(code.timestamp).toLocaleString()}</p>
                                             </div>
                                         </div>
                                     </AccordionTrigger>
