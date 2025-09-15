@@ -113,25 +113,14 @@ const OrderList = ({ orders }: { orders: typeof allOrders}) => {
 
 export default function OrdersPage() {
     const [orders] = useState(allOrders);
-    const [activeTab, setActiveTab] = useState("this-month");
-    const [displayedOrders, setDisplayedOrders] = useState<typeof allOrders>([]);
     const [isPending, startTransition] = useTransition();
+    const [activeTab, setActiveTab] = useState("this-month");
 
     const thisMonthOrders = orders.filter(order => {
         const orderDate = new Date(order.date);
         const today = new Date();
         return orderDate.getMonth() === today.getMonth() && orderDate.getFullYear() === today.getFullYear();
     });
-
-    useEffect(() => {
-        startTransition(() => {
-            if(activeTab === 'this-month') {
-                setDisplayedOrders(thisMonthOrders);
-            } else {
-                setDisplayedOrders(orders);
-            }
-        });
-    }, [activeTab, orders, thisMonthOrders]);
 
     const handleTabChange = (value: string) => {
         startTransition(() => {
@@ -165,15 +154,22 @@ export default function OrdersPage() {
           <TabsTrigger value="this-month">This Month</TabsTrigger>
           <TabsTrigger value="all-orders">All Orders</TabsTrigger>
         </TabsList>
-        <TabsContent value={activeTab} className="mt-4">
+        <div className="mt-4">
              {isPending ? (
                 <div className="flex justify-center items-center py-12">
                     <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                 </div>
             ) : (
-                <OrderList orders={displayedOrders} />
+                <>
+                <TabsContent value="this-month" forceMount={activeTab === 'this-month' ? undefined : true} hidden={activeTab !== 'this-month'}>
+                    <OrderList orders={thisMonthOrders} />
+                </TabsContent>
+                <TabsContent value="all-orders" forceMount={activeTab === 'all-orders' ? undefined : true} hidden={activeTab !== 'all-orders'}>
+                    <OrderList orders={orders} />
+                </TabsContent>
+                </>
             )}
-        </TabsContent>
+        </div>
       </Tabs>
     </div>
   );
