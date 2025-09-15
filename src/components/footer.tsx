@@ -6,7 +6,7 @@ import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User, 
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { Button } from "./ui/button";
 import { useAuth } from "@/lib/auth";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const MaleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -31,14 +31,21 @@ const FemaleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 
 export default function Footer() {
-  const { isLoggedIn, logout, isAdmin } = useAuth();
+  const { isLoggedIn, logout, isAdmin, logoutAdmin } = useAuth();
   const pathname = usePathname();
+  const router = useRouter();
   
   const adminNavItems = [
     { href: "/admin", label: "Dashboard", icon: Home },
     { href: "/admin/products", label: "Products", icon: Package },
     { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   ];
+
+  const handleAdminLogout = () => {
+    logout();
+    logoutAdmin();
+    router.push('/');
+  }
 
   if (pathname.startsWith('/login/admin')) {
       return null;
@@ -96,7 +103,8 @@ export default function Footer() {
        <div className="fixed bottom-0 left-0 right-0 bg-background border-t shadow-lg md:hidden z-50">
         <div className="container mx-auto px-4 h-16 flex justify-around items-center">
             {isAdmin ? (
-                adminNavItems.map(({ href, label, icon: Icon }) => (
+                <>
+                {adminNavItems.map(({ href, label, icon: Icon }) => (
                     <Link key={label} href={href} className={cn(
                         "flex flex-col items-center hover:text-primary gap-1 w-20",
                         pathname === href ? "text-primary font-semibold" : "text-muted-foreground"
@@ -104,7 +112,12 @@ export default function Footer() {
                         <Icon className="h-6 w-6"/>
                         <span className="text-xs text-center">{label}</span>
                     </Link>
-                ))
+                ))}
+                 <Button variant="ghost" onClick={handleAdminLogout} className="flex flex-col items-center h-auto text-destructive hover:text-destructive-foreground p-2 gap-1">
+                    <LogOut className="h-6 w-6" />
+                    <span className="text-xs">Logout</span>
+                 </Button>
+                </>
             ) : (
             <>
                 <Link href="/" className={cn("flex flex-col items-center hover:text-primary gap-1", pathname === "/" ? "text-primary" : "text-muted-foreground")}>
@@ -226,5 +239,7 @@ export default function Footer() {
     </>
   );
 }
+
+    
 
     
