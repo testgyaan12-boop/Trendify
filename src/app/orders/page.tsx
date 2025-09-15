@@ -4,7 +4,7 @@
 import { useState, useEffect, useTransition } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import Image from "next/image";
@@ -97,7 +97,7 @@ const OrderList = ({ orders }: { orders: typeof allOrders}) => {
                                         <Image src={item.image} alt={item.name} fill className="object-cover" />
                                     </div>
                                     <div className="flex-grow">
-                                        <p className="font-semibold hover:underline">{item.name}</p>
+                                        <Link href={`/products/${item.id}`} className="font-semibold hover:underline">{item.name}</Link>
                                         <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
                                     </div>
                                     <p className="font-semibold text-sm">${(item.price * item.quantity).toFixed(2)}</p>

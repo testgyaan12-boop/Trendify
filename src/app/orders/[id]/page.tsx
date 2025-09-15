@@ -51,7 +51,7 @@ export default function OrderPage({ params }: { params: { id: string } }) {
                     <BreadcrumbSeparator />
                     <BreadcrumbItem>
                         <BreadcrumbLink asChild>
-                            <Link href="/orders/123">Orders</Link>
+                            <Link href="/orders">Orders</Link>
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbSeparator />
@@ -82,16 +82,18 @@ export default function OrderPage({ params }: { params: { id: string } }) {
                         <CardContent>
                             <div className="space-y-6">
                                 {order.items.map(item => (
-                                    <div key={item.id} className="flex items-center gap-4">
-                                        <div className="relative w-24 h-24 rounded-md overflow-hidden flex-shrink-0">
+                                    <div key={item.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                                        <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-md overflow-hidden flex-shrink-0">
                                             <Image src={item.image} alt={item.name} fill className="object-cover" />
                                         </div>
-                                        <div className="flex-grow">
-                                            <Link href={`/products/${item.id}`} className="font-semibold text-lg hover:underline">{item.name}</Link>
-                                            <p className="text-sm text-muted-foreground">Size: {item.size}</p>
-                                            <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
+                                        <div className="flex-grow flex flex-col sm:flex-row sm:items-center sm:justify-between w-full">
+                                            <div className="flex-grow">
+                                                <Link href={`/products/${item.id}`} className="font-semibold text-lg hover:underline">{item.name}</Link>
+                                                <p className="text-sm text-muted-foreground">Size: {item.size}</p>
+                                                <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
+                                            </div>
+                                            <p className="font-bold text-lg mt-2 sm:mt-0">${(item.price * item.quantity).toFixed(2)}</p>
                                         </div>
-                                        <p className="font-bold text-lg">${(item.price * item.quantity).toFixed(2)}</p>
                                     </div>
                                 ))}
                             </div>
