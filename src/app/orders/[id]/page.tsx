@@ -77,7 +77,7 @@ export default function OrderPage({ params }: { params: { id: string } }) {
             const orderDetails = getOrderDetails(orderId);
             setOrder(orderDetails);
         }
-    }, [params.id]);
+    }, [params]);
 
 
     const handleDownloadInvoice = () => {
@@ -305,6 +305,8 @@ export default function OrderPage({ params }: { params: { id: string } }) {
 
         </div>
     );
+
+    
 
     
 
