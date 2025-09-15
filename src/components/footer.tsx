@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -72,40 +73,32 @@ export default function Footer() {
                         <span className="text-xs">Products</span>
                     </Button>
                 </SheetTrigger>
-                <SheetContent side="bottom">
+                <SheetContent side="bottom" className="h-auto">
                     <SheetHeader>
-                        <SheetTitle className="mb-4">Shop by Category</SheetTitle>
+                        <SheetTitle className="mb-4 text-center">Shop by Category</SheetTitle>
                     </SheetHeader>
-                    <ul className="space-y-4">
-                        <li>
-                            <SheetClose asChild>
-                                <Link href="/products?category=men" className="text-lg font-medium hover:text-primary">
-                                    Men
-                                </Link>
-                            </SheetClose>
-                        </li>
-                        <li>
-                             <SheetClose asChild>
-                                <Link href="/products?category=women" className="text-lg font-medium hover:text-primary">
-                                    Women
-                                </Link>
-                            </SheetClose>
-                        </li>
-                        <li>
-                             <SheetClose asChild>
-                                <Link href="/products?category=kids" className="text-lg font-medium hover:text-primary">
-                                    Kids
-                                </Link>
-                            </SheetClose>
-                        </li>
-                         <li>
-                             <SheetClose asChild>
-                                <Link href="/products" className="text-lg font-medium hover:text-primary">
-                                    All Products
-                                </Link>
-                            </SheetClose>
-                        </li>
-                    </ul>
+                    <div className="flex justify-around">
+                        <SheetClose asChild>
+                            <Link href="/products?category=men" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2">
+                                <span className="font-medium">Men</span>
+                            </Link>
+                        </SheetClose>
+                         <SheetClose asChild>
+                            <Link href="/products?category=women" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2">
+                                <span className="font-medium">Women</span>
+                            </Link>
+                        </SheetClose>
+                         <SheetClose asChild>
+                            <Link href="/products?category=kids" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2">
+                                <span className="font-medium">Kids</span>
+                            </Link>
+                        </SheetClose>
+                         <SheetClose asChild>
+                            <Link href="/products" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2">
+                                <span className="font-medium">All</span>
+                            </Link>
+                        </SheetClose>
+                    </div>
                 </SheetContent>
             </Sheet>
 
