@@ -203,47 +203,45 @@ export default function AdminOrdersPage() {
 
     return (
          <div className="flex-grow p-4 md:p-8">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Orders</CardTitle>
-                    <CardDescription>Manage customer orders and update their status.</CardDescription>
-                     <div className="flex flex-col sm:flex-row gap-4 mt-4">
-                        <div className="relative flex-grow">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input
-                                placeholder="Search by customer, email, or order ID..."
-                                className="pl-9 w-full"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                            />
-                        </div>
-                         <Tabs defaultValue="this-month" value={activeTab} onValueChange={handleTabChange} className="w-full sm:w-auto">
+            <Tabs defaultValue="this-month" value={activeTab} onValueChange={handleTabChange}>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Orders</CardTitle>
+                        <CardDescription>Manage customer orders and update their status.</CardDescription>
+                        <div className="flex flex-col sm:flex-row gap-4 mt-4">
+                            <div className="relative flex-grow">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                    placeholder="Search by customer, email, or order ID..."
+                                    className="pl-9 w-full"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
+                            </div>
                             <TabsList className="grid w-full grid-cols-2 sm:w-auto">
                                 <TabsTrigger value="this-month">This Month</TabsTrigger>
                                 <TabsTrigger value="all-orders">All Orders</TabsTrigger>
                             </TabsList>
-                        </Tabs>
-                    </div>
-                </CardHeader>
-                <CardContent>
-                    {isPending ? (
-                        <div className="flex justify-center items-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                         </div>
-                    ) : (
-                        <>
-                            <TabsContent value="this-month" className={activeTab === 'this-month' ? 'block' : 'hidden'}>
-                                <OrderList orders={thisMonthOrders} onStatusChange={handleStatusChange} onCopy={handleCopy} />
-                            </TabsContent>
-                             <TabsContent value="all-orders" className={activeTab === 'all-orders' ? 'block' : 'hidden'}>
-                                <OrderList orders={filteredOrders} onStatusChange={handleStatusChange} onCopy={handleCopy} />
-                            </TabsContent>
-                        </>
-                    )}
-                </CardContent>
-            </Card>
+                    </CardHeader>
+                    <CardContent>
+                        {isPending ? (
+                            <div className="flex justify-center items-center py-12">
+                                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                            </div>
+                        ) : (
+                            <>
+                                <TabsContent value="this-month">
+                                    <OrderList orders={thisMonthOrders} onStatusChange={handleStatusChange} onCopy={handleCopy} />
+                                </TabsContent>
+                                <TabsContent value="all-orders">
+                                    <OrderList orders={filteredOrders} onStatusChange={handleStatusChange} onCopy={handleCopy} />
+                                </TabsContent>
+                            </>
+                        )}
+                    </CardContent>
+                </Card>
+            </Tabs>
         </div>
     )
 }
-
-    
