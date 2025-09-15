@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { products } from "@/lib/products";
+import { productsWithSingleImage as products } from "@/lib/products";
 
 export default function Home() {
   const featuredProducts = products.slice(0, 4);
@@ -33,15 +33,17 @@ export default function Home() {
             {featuredProducts.map((product) => (
               <Card key={product.id}>
                 <CardContent className="p-4">
-                  <div className="relative w-full h-64">
-                    <Image
-                      src={product.image}
-                      alt={product.name}
-                      fill
-                      className="object-cover rounded-md"
-                      data-ai-hint="fashion product"
-                    />
-                  </div>
+                  <Link href={`/products/${product.id}`}>
+                    <div className="relative w-full h-64">
+                      <Image
+                        src={product.image}
+                        alt={product.name}
+                        fill
+                        className="object-cover rounded-md"
+                        data-ai-hint="fashion product"
+                      />
+                    </div>
+                  </Link>
                   <h3 className="mt-4 font-semibold text-lg">{product.name}</h3>
                   <p className="text-muted-foreground mt-1">{product.category}</p>
                   <p className="font-bold mt-2">${product.price.toFixed(2)}</p>
