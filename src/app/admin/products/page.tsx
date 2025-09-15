@@ -107,8 +107,8 @@ export default function AdminProductsPage() {
                                         <p className="font-semibold">{product.name}</p>
                                         <p className="text-sm text-muted-foreground">${product.price.toFixed(2)}</p>
                                         <div className="flex items-center gap-2 mt-2">
-                                            <Badge variant={product.status === 'Live' ? 'default' : 'secondary'}>{product.status}</Badge>
-                                            <Badge variant={product.availability === 'In Stock' ? 'secondary' : 'outline'}>{product.availability}</Badge>
+                                            <Badge variant={product.status === 'Live' ? 'default' : 'secondary'} className="text-[10px] px-1.5 py-0">{product.status}</Badge>
+                                            <Badge variant={product.availability === 'In Stock' ? 'secondary' : 'outline'} className="text-[10px] px-1.5 py-0">{product.availability}</Badge>
                                         </div>
                                     </div>
                                     <ProductRowActions product={product} />
