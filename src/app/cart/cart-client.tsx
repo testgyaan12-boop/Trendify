@@ -61,46 +61,49 @@ export default function CartClient() {
         </div>
         <div className="space-y-4">
           {items.map(item => (
-            <div key={item.id + item.size} className="flex flex-col sm:flex-row items-start gap-4 p-4 border rounded-lg">
-              <div className="relative w-24 h-24 sm:w-32 sm:h-32 rounded-md overflow-hidden flex-shrink-0">
+            <div key={item.id + item.size} className="flex items-center gap-4 p-4 border rounded-lg shadow-sm">
+              <div className="relative w-24 h-24 rounded-md overflow-hidden flex-shrink-0">
                 <Image src={item.image} alt={item.name} fill className="object-cover" />
               </div>
-              <div className="flex-grow">
-                <Link href={`/products/${item.id}`} className="font-semibold text-lg hover:underline">{item.name}</Link>
-                <p className="text-muted-foreground">Size: {item.size}</p>
-                <p className="font-bold mt-2">${item.price.toFixed(2)}</p>
-              </div>
-              <div className="flex flex-col items-end gap-2 self-stretch justify-between mt-4 sm:mt-0">
-                <div className="flex items-center border rounded-md">
+              <div className="flex-grow grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                <div className="md:col-span-1">
+                    <Link href={`/products/${item.id}`} className="font-semibold text-lg hover:underline">{item.name}</Link>
+                    <p className="text-sm text-muted-foreground">Size: {item.size}</p>
+                    <p className="font-bold md:hidden mt-2">${item.price.toFixed(2)}</p>
+                </div>
+                <div className="flex items-center border rounded-md w-fit">
                     <Button variant="ghost" size="icon" onClick={() => updateItemQuantity(item.id, item.size, item.quantity - 1)}>
                         <Minus className="h-4 w-4" />
                     </Button>
-                    <span className="w-12 text-center">{item.quantity}</span>
+                    <span className="w-10 text-center">{item.quantity}</span>
                     <Button variant="ghost" size="icon" onClick={() => updateItemQuantity(item.id, item.size, item.quantity + 1)}>
                         <Plus className="h-4 w-4" />
                     </Button>
                 </div>
-                 <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This action will remove {item.name} from your cart.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => removeItem(item.id, item.size)}>
-                        Remove
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                <div className="flex items-center justify-end gap-2">
+                    <p className="font-bold text-lg hidden md:block">${(item.price * item.quantity).toFixed(2)}</p>
+                     <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action will remove {item.name} from your cart.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => removeItem(item.id, item.size)}>
+                            Remove
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                </div>
               </div>
             </div>
           ))}
