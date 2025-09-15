@@ -2,10 +2,31 @@
 "use client";
 
 import Link from "next/link";
-import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User } from "lucide-react";
+import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User, Baby, Grip } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { Button } from "./ui/button";
 import { useAuth } from "@/lib/auth";
+
+const MaleIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+        <circle cx="12" cy="5" r="3" />
+        <path d="M12 8v11" />
+        <path d="M12 22a2 2 0 0 0 2-2" />
+        <path d="M12 22a2 2 0 0 1-2-2" />
+        <path d="M15 12h-6" />
+    </svg>
+)
+
+const FemaleIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+        <circle cx="12" cy="5" r="3" />
+        <path d="M12 8v7" />
+        <path d="M15 12h-6" />
+        <path d="m6 15 3 7" />
+        <path d="m18 15-3 7" />
+    </svg>
+)
+
 
 export default function Footer() {
   const { isLoggedIn, logout } = useAuth();
@@ -79,23 +100,27 @@ export default function Footer() {
                     </SheetHeader>
                     <div className="flex justify-around">
                         <SheetClose asChild>
-                            <Link href="/products?category=men" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2">
-                                <span className="font-medium">Men</span>
+                            <Link href="/products?category=men" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                <MaleIcon className="h-6 w-6" />
+                                <span className="font-medium text-sm">Men</span>
                             </Link>
                         </SheetClose>
                          <SheetClose asChild>
-                            <Link href="/products?category=women" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2">
-                                <span className="font-medium">Women</span>
+                            <Link href="/products?category=women" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                <FemaleIcon className="h-6 w-6" />
+                                <span className="font-medium text-sm">Women</span>
                             </Link>
                         </SheetClose>
                          <SheetClose asChild>
-                            <Link href="/products?category=kids" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2">
-                                <span className="font-medium">Kids</span>
+                            <Link href="/products?category=kids" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                <Baby className="h-6 w-6" />
+                                <span className="font-medium text-sm">Kids</span>
                             </Link>
                         </SheetClose>
                          <SheetClose asChild>
-                            <Link href="/products" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2">
-                                <span className="font-medium">All</span>
+                            <Link href="/products" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                <Grip className="h-6 w-6" />
+                                <span className="font-medium text-sm">All</span>
                             </Link>
                         </SheetClose>
                     </div>
@@ -167,3 +192,5 @@ export default function Footer() {
     </>
   );
 }
+
+    
