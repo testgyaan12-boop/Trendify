@@ -35,12 +35,34 @@ export default function CartClient() {
   }
 
   return (
-    <div className="grid md:grid-cols-3 gap-12">
-      <div className="md:col-span-2">
+    <div className="grid lg:grid-cols-3 gap-8">
+      <div className="lg:col-span-2">
+        <div className="flex justify-between items-center mb-4">
+            <h2 className="text-xl font-semibold">Your Items</h2>
+             <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button variant="outline">Clear Cart</Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                    This action will permanently delete all items from your shopping cart.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={clearCart}>
+                    Clear Cart
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </div>
         <div className="space-y-4">
           {items.map(item => (
-            <div key={item.id + item.size} className="flex items-start gap-4 p-4 border rounded-lg">
-              <div className="relative w-24 h-24 rounded-md overflow-hidden">
+            <div key={item.id + item.size} className="flex flex-col sm:flex-row items-start gap-4 p-4 border rounded-lg">
+              <div className="relative w-24 h-24 sm:w-32 sm:h-32 rounded-md overflow-hidden flex-shrink-0">
                 <Image src={item.image} alt={item.name} fill className="object-cover" />
               </div>
               <div className="flex-grow">
@@ -48,17 +70,12 @@ export default function CartClient() {
                 <p className="text-muted-foreground">Size: {item.size}</p>
                 <p className="font-bold mt-2">${item.price.toFixed(2)}</p>
               </div>
-              <div className="flex flex-col items-end gap-2">
+              <div className="flex flex-col items-end gap-2 self-stretch justify-between mt-4 sm:mt-0">
                 <div className="flex items-center border rounded-md">
                     <Button variant="ghost" size="icon" onClick={() => updateItemQuantity(item.id, item.size, item.quantity - 1)}>
                         <Minus className="h-4 w-4" />
                     </Button>
-                    <Input
-                        type="number"
-                        className="w-14 h-9 text-center border-0 focus-visible:ring-0"
-                        value={item.quantity}
-                        onChange={(e) => updateItemQuantity(item.id, item.size, parseInt(e.target.value, 10))}
-                    />
+                    <span className="w-12 text-center">{item.quantity}</span>
                     <Button variant="ghost" size="icon" onClick={() => updateItemQuantity(item.id, item.size, item.quantity + 1)}>
                         <Plus className="h-4 w-4" />
                     </Button>
@@ -88,11 +105,10 @@ export default function CartClient() {
             </div>
           ))}
         </div>
-        <Button variant="outline" className="mt-8" onClick={clearCart}>Clear Cart</Button>
       </div>
 
-      <div className="md:col-span-1">
-        <div className="p-6 bg-secondary rounded-lg">
+      <div className="lg:col-span-1">
+        <div className="p-6 bg-secondary rounded-lg sticky top-24">
             <h2 className="text-xl font-bold mb-4">Order Summary</h2>
             <div className="flex justify-between mb-2">
                 <span>Subtotal</span>
