@@ -4,11 +4,10 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import jsQR from "jsqr";
-import { Camera, CameraOff, Loader2, ScanLine } from "lucide-react";
+import { Camera, CameraOff, Loader2, ScanLine, RefreshCw } from "lucide-react";
 
 interface ScannedProduct {
     id: number;
@@ -24,32 +23,42 @@ export default function QrScannerPage() {
     const [scannedData, setScannedData] = useState<ScannedProduct[]>([]);
     const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
     const [isScanning, setIsScanning] = useState<boolean>(false);
+    const [isCameraLoading, setIsCameraLoading] = useState<boolean>(true);
     const animationFrameId = useRef<number>();
 
-    useEffect(() => {
-        const getCameraPermission = async () => {
-            try {
-                // Check for mediaDevices support
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    throw new Error("Camera API not supported in this browser.");
-                }
-                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-                setHasCameraPermission(true);
-                if (videoRef.current) {
-                    videoRef.current.srcObject = stream;
-                }
-            } catch (error) {
-                console.error("Error accessing camera:", error);
-                setHasCameraPermission(false);
-                toast.error("Camera access denied. Please enable camera permissions in your browser settings.");
-            }
-        };
+    const initializeCamera = async () => {
+        setIsCameraLoading(true);
+        setHasCameraPermission(null);
 
-        getCameraPermission();
+        // Stop any existing stream before requesting a new one
+        if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+        }
+
+        try {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                throw new Error("Camera API not supported in this browser.");
+            }
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+            setHasCameraPermission(true);
+            if (videoRef.current) {
+                videoRef.current.srcObject = stream;
+            }
+        } catch (error) {
+            console.error("Error accessing camera:", error);
+            setHasCameraPermission(false);
+            toast.error("Camera access denied. Please enable camera permissions in your browser settings.");
+        } finally {
+            setIsCameraLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        initializeCamera();
         
         return () => {
-            // Stop scanning and camera stream when component unmounts
-             if (animationFrameId.current) {
+            if (animationFrameId.current) {
                 cancelAnimationFrame(animationFrameId.current);
             }
             if (videoRef.current && videoRef.current.srcObject) {
@@ -78,7 +87,6 @@ export default function QrScannerPage() {
                     try {
                         const parsedData = JSON.parse(code.data);
                         if(parsedData.id && parsedData.name && parsedData.price) {
-                            // Check if already scanned to avoid duplicates
                             if(!scannedData.some(p => p.id === parsedData.id)) {
                                 const newScannedProduct: ScannedProduct = {
                                     ...parsedData,
@@ -89,7 +97,6 @@ export default function QrScannerPage() {
                             }
                         }
                     } catch (e) {
-                       // Not a JSON QR code, just show the raw data
                        if(!scannedData.some(p => p.name === code.data)) {
                            const newScannedProduct: ScannedProduct = {
                                id: Math.random(),
@@ -142,29 +149,32 @@ export default function QrScannerPage() {
                         <video ref={videoRef} className="w-full h-full object-cover" autoPlay playsInline muted />
                         <canvas ref={canvasRef} style={{ display: 'none' }} />
 
-                        {hasCameraPermission === null && (
+                        {isCameraLoading && (
                             <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                                 <Loader2 className="h-8 w-8 animate-spin text-white" />
                             </div>
                         )}
 
-                        {hasCameraPermission === false && (
+                        {hasCameraPermission === false && !isCameraLoading && (
                              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4">
                                 <CameraOff className="h-12 w-12 mb-4"/>
                                 <p className="font-semibold text-lg text-center">Camera Access Denied</p>
-                                <p className="text-center text-sm">Please enable camera permissions in your browser settings to use this feature.</p>
+                                <p className="text-center text-sm">Please enable camera permissions in your browser settings or reload the camera.</p>
                             </div>
                         )}
                          {isScanning && hasCameraPermission && (
                             <div className="absolute inset-2 border-4 border-dashed border-primary/50 rounded-lg" />
                         )}
                     </div>
-                     <div className="mt-4 flex justify-center gap-4">
+                     <div className="mt-4 flex flex-wrap justify-center gap-4">
                         <Button onClick={startScanning} disabled={isScanning || !hasCameraPermission}>
                             <Camera className="mr-2 h-4 w-4" /> Start Scan
                         </Button>
                         <Button onClick={stopScanning} disabled={!isScanning} variant="destructive">
                              <CameraOff className="mr-2 h-4 w-4" /> Stop Scan
+                        </Button>
+                        <Button onClick={initializeCamera} disabled={isCameraLoading} variant="outline">
+                            <RefreshCw className="mr-2 h-4 w-4" /> Reload Camera
                         </Button>
                     </div>
                 </CardContent>
