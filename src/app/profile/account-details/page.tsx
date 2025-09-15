@@ -33,6 +33,13 @@ export default function AccountDetailsPage() {
     email: "john.doe@example.com",
   });
 
+  const [address, setAddress] = useState({
+    street: "123 Main St",
+    city: "Anytown",
+    state: "CA",
+    zip: "12345",
+  })
+
   const handleProfileUpdate = (e: React.FormEvent) => {
     e.preventDefault();
     // Logic to update profile would go here
@@ -43,6 +50,12 @@ export default function AccountDetailsPage() {
     e.preventDefault();
     // Logic to change password would go here
     toast.success("Password changed successfully!");
+  };
+
+   const handleAddressUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Logic to update address would go here
+    toast.success("Address saved successfully!");
   };
 
   if (!isLoggedIn) {
@@ -81,7 +94,7 @@ export default function AccountDetailsPage() {
 
       <h1 className="text-3xl font-bold mb-8">Account Details</h1>
 
-      <div className="grid gap-8 md:grid-cols-2">
+      <div className="grid gap-8 max-w-4xl mx-auto">
         <Card>
           <CardHeader>
             <CardTitle>Personal Information</CardTitle>
@@ -107,6 +120,36 @@ export default function AccountDetailsPage() {
                 />
               </div>
               <Button type="submit">Update Profile</Button>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Saved Shipping Address</CardTitle>
+            <CardDescription>Update your primary shipping address.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleAddressUpdate} className="space-y-4">
+               <div>
+                  <Label htmlFor="address">Address</Label>
+                  <Input id="address" value={address.street} onChange={(e) => setAddress({...address, street: e.target.value})} />
+                </div>
+                <div className="grid md:grid-cols-3 gap-4">
+                  <div>
+                    <Label htmlFor="city">City</Label>
+                    <Input id="city" value={address.city} onChange={(e) => setAddress({...address, city: e.target.value})} />
+                  </div>
+                  <div>
+                    <Label htmlFor="state">State</Label>
+                    <Input id="state" value={address.state} onChange={(e) => setAddress({...address, state: e.target.value})} />
+                  </div>
+                  <div>
+                    <Label htmlFor="zip">ZIP Code</Label>
+                    <Input id="zip" value={address.zip} onChange={(e) => setAddress({...address, zip: e.target.value})} />
+                  </div>
+                </div>
+              <Button type="submit">Save Address</Button>
             </form>
           </CardContent>
         </Card>
