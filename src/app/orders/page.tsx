@@ -1,12 +1,11 @@
 
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useState, useEffect, useTransition, useMemo } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
 import Image from "next/image";
 import { productsWithSingleImage } from "@/lib/products";
 import {
@@ -17,7 +16,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Loader2 } from "lucide-react";
+import { Loader2, Copy, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 
 // Dummy data for orders
 const allOrders = [
@@ -55,13 +56,20 @@ const allOrders = [
 ];
 
 const OrderList = ({ orders }: { orders: typeof allOrders}) => {
+    
+    const handleCopy = (id: string) => {
+        navigator.clipboard.writeText(id);
+        toast.success(`Order ID #${id} copied to clipboard!`);
+    }
+
     if (orders.length === 0) {
         return (
             <div className="text-center py-12">
-                <p className="text-xl text-muted-foreground">You have no orders in this period.</p>
+                <p className="text-xl text-muted-foreground">No matching orders found.</p>
             </div>
         )
     }
+
     return (
         <div className="space-y-6">
             {orders.map(order => (
@@ -71,6 +79,9 @@ const OrderList = ({ orders }: { orders: typeof allOrders}) => {
                             <div className="flex items-center gap-2">
                                 <span className="font-semibold">Order ID:</span>
                                 <span className="text-muted-foreground">#{order.id}</span>
+                                 <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleCopy(order.id)}>
+                                    <Copy className="h-4 w-4" />
+                                </Button>
                             </div>
                              <div className="flex items-center gap-2">
                                 <span className="font-semibold">Date:</span>
@@ -115,12 +126,20 @@ export default function OrdersPage() {
     const [orders] = useState(allOrders);
     const [isPending, startTransition] = useTransition();
     const [activeTab, setActiveTab] = useState("this-month");
+    const [searchQuery, setSearchQuery] = useState("");
 
-    const thisMonthOrders = orders.filter(order => {
-        const orderDate = new Date(order.date);
-        const today = new Date();
-        return orderDate.getMonth() === today.getMonth() && orderDate.getFullYear() === today.getFullYear();
-    });
+    const filteredOrders = useMemo(() => {
+        return orders.filter(order => order.id.includes(searchQuery));
+    }, [orders, searchQuery]);
+
+    const thisMonthOrders = useMemo(() => {
+        return filteredOrders.filter(order => {
+            const orderDate = new Date(order.date);
+            const today = new Date();
+            return orderDate.getMonth() === today.getMonth() && orderDate.getFullYear() === today.getFullYear();
+        });
+    }, [filteredOrders]);
+
 
     const handleTabChange = (value: string) => {
         startTransition(() => {
@@ -147,9 +166,19 @@ export default function OrdersPage() {
                 </BreadcrumbItem>
             </BreadcrumbList>
         </Breadcrumb>
-      <h1 className="text-3xl font-bold mb-8">My Orders</h1>
+      <h1 className="text-3xl font-bold mb-4">My Orders</h1>
       
-      <Tabs defaultValue="this-month" onValueChange={handleTabChange}>
+      <div className="relative mb-8 max-w-sm">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+            placeholder="Search by Order ID..."
+            className="pl-9"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
+      
+      <Tabs defaultValue="this-month" value={activeTab} onValueChange={handleTabChange}>
         <TabsList className="grid w-full grid-cols-2 md:w-[400px]">
           <TabsTrigger value="this-month">This Month</TabsTrigger>
           <TabsTrigger value="all-orders">All Orders</TabsTrigger>
@@ -161,11 +190,11 @@ export default function OrdersPage() {
                 </div>
             ) : (
                 <>
-                <TabsContent value="this-month" forceMount={activeTab === 'this-month' ? undefined : true} hidden={activeTab !== 'this-month'}>
+                <TabsContent value="this-month">
                     <OrderList orders={thisMonthOrders} />
                 </TabsContent>
-                <TabsContent value="all-orders" forceMount={activeTab === 'all-orders' ? undefined : true} hidden={activeTab !== 'all-orders'}>
-                    <OrderList orders={orders} />
+                <TabsContent value="all-orders">
+                    <OrderList orders={filteredOrders} />
                 </TabsContent>
                 </>
             )}
