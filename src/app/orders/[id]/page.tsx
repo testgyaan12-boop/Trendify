@@ -33,7 +33,7 @@ const getOrderDetails = (orderId: string) => {
             id: "123",
             date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
             status: "Processing",
-            shippingAddress: { name: "John Doe", address: "123 Main St, Anytown, CA 12345" },
+            shippingAddress: { name: "John Doe", address: "123 Main St, Anytown, CA 12345", email: "john.doe@example.com", phone: "555-123-4567" },
             items: [ { ...products[0], quantity: 1, size: 'M' }, { ...products[2], quantity: 2, size: '4T' } ],
             subtotal: 129.97, shipping: 0, taxes: 10.40, total: 140.37,
         },
@@ -41,7 +41,7 @@ const getOrderDetails = (orderId: string) => {
             id: "124",
             date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
             status: "Delivered",
-            shippingAddress: { name: "John Doe", address: "123 Main St, Anytown, CA 12345" },
+            shippingAddress: { name: "John Doe", address: "123 Main St, Anytown, CA 12345", email: "john.doe@example.com", phone: "555-123-4567" },
             items: [{ ...products[1], quantity: 1, size: 'S' }],
             subtotal: 89.99, shipping: 0, taxes: 7.20, total: 97.19,
         },
@@ -49,7 +49,7 @@ const getOrderDetails = (orderId: string) => {
             id: "125",
             date: new Date(new Date().setDate(new Date().getDate() - 5)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
             status: "Shipped",
-            shippingAddress: { name: "John Doe", address: "123 Main St, Anytown, CA 12345" },
+            shippingAddress: { name: "John Doe", address: "123 Main St, Anytown, CA 12345", email: "john.doe@example.com", phone: "555-123-4567" },
             items: [{ ...products[3], quantity: 1, size: 'L' }],
             subtotal: 45.00, shipping: 0, taxes: 3.60, total: 48.60,
         },
@@ -57,7 +57,7 @@ const getOrderDetails = (orderId: string) => {
             id: "126",
             date: new Date(new Date().setMonth(new Date().getMonth() - 2)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
             status: "Delivered",
-            shippingAddress: { name: "John Doe", address: "123 Main St, Anytown, CA 12345" },
+            shippingAddress: { name: "John Doe", address: "123 Main St, Anytown, CA 12345", email: "john.doe@example.com", phone: "555-123-4567" },
             items: [{ ...products[4], quantity: 1, size: 'M' }],
             subtotal: 75.50, shipping: 0, taxes: 6.04, total: 81.54,
         },
@@ -83,24 +83,44 @@ export default function OrderPage({ params }: { params: { id: string } }) {
     const handleDownloadInvoice = () => {
         if (!order) return;
         const doc = new jsPDF() as jsPDFWithAutoTable;
+        const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        const pageWidth = doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
-        // Add Header
-        doc.setFontSize(20);
-        doc.text("Invoice", 14, 22);
+        // Header
+        doc.setFontSize(22);
+        doc.setFont('helvetica', 'bold');
+        doc.text("Vogue Vault", 14, 20);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.text("123 Fashion Ave, Style City, 90210", 14, 26);
+        doc.text("contact@voguevault.com | (555) 555-5555", 14, 31);
+        
+        doc.setFontSize(18);
+        doc.setFont('helvetica', 'bold');
+        doc.text("Invoice", pageWidth - 14, 20, { align: 'right' });
         doc.setFontSize(12);
-        doc.text(`Order #${order.id}`, 14, 30);
-        doc.text(`Date: ${order.date}`, 14, 36);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Order #${order.id}`, pageWidth - 14, 28, { align: 'right' });
+        doc.text(`Date: ${order.date}`, pageWidth - 14, 34, { align: 'right' });
 
-        // Add Shipping Address
-        doc.setFontSize(14);
-        doc.text("Shipping to:", 14, 50);
+
+        // Customer Details
+        doc.setLineWidth(0.5);
+        doc.line(14, 42, pageWidth - 14, 42);
+
         doc.setFontSize(12);
+        doc.setFont('helvetica', 'bold');
+        doc.text("Bill To:", 14, 50);
+        doc.setFont('helvetica', 'normal');
         doc.text(order.shippingAddress.name, 14, 56);
         doc.text(order.shippingAddress.address, 14, 62);
+        doc.text(order.shippingAddress.email, 14, 68);
+        doc.text(order.shippingAddress.phone, 14, 74);
+        
+        doc.line(14, 82, pageWidth - 14, 82);
 
-
-        // Add Items Table
-        const tableColumn = ["Product", "Size", "Quantity", "Price"];
+        // Items Table
+        const tableColumn = ["Product", "Size", "Quantity", "Unit Price", "Total"];
         const tableRows: (string | number)[][] = [];
 
         order.items.forEach(item => {
@@ -108,30 +128,49 @@ export default function OrderPage({ params }: { params: { id: string } }) {
                 item.name,
                 item.size,
                 item.quantity,
+                `$${item.price.toFixed(2)}`,
                 `$${(item.price * item.quantity).toFixed(2)}`
             ];
             tableRows.push(itemData);
         });
 
         doc.autoTable({
-            startY: 75,
+            startY: 90,
             head: [tableColumn],
             body: tableRows,
+            theme: 'striped',
+            headStyles: { fillColor: [34, 34, 34] }, // Dark grey for header
         });
 
-        // Add Totals
+        // Totals Section
         const finalY = (doc as any).lastAutoTable.finalY || 100;
+        const totalsX = pageWidth - 14;
+        
         doc.setFontSize(12);
-        doc.text(`Subtotal: $${order.subtotal.toFixed(2)}`, 14, finalY + 10);
-        doc.text(`Shipping: $${order.shipping.toFixed(2)}`, 14, finalY + 16);
-        doc.text(`Taxes: $${order.taxes.toFixed(2)}`, 14, finalY + 22);
+        doc.text(`Subtotal:`, totalsX - 30, finalY + 10, { align: 'left' });
+        doc.text(`$${order.subtotal.toFixed(2)}`, totalsX, finalY + 10, { align: 'right' });
+
+        doc.text(`Shipping:`, totalsX - 30, finalY + 16, { align: 'left' });
+        doc.text(`$${order.shipping.toFixed(2)}`, totalsX, finalY + 16, { align: 'right' });
+        
+        doc.text(`Taxes:`, totalsX - 30, finalY + 22, { align: 'left' });
+        doc.text(`$${order.taxes.toFixed(2)}`, totalsX, finalY + 22, { align: 'right' });
+        
+        doc.setLineWidth(0.2);
+        doc.line(totalsX - 40, finalY + 26, totalsX, finalY + 26);
+
         doc.setFontSize(14);
         doc.setFont("helvetica", "bold");
-        doc.text(`Total: $${order.total.toFixed(2)}`, 14, finalY + 30);
+        doc.text(`Total:`, totalsX - 30, finalY + 34, { align: 'left' });
+        doc.text(`$${order.total.toFixed(2)}`, totalsX, finalY + 34, { align: 'right' });
         
-        // Add Footer
+        // Footer
+        const footerY = pageHeight - 20;
+        doc.setLineWidth(0.5);
+        doc.line(14, footerY, pageWidth - 14, footerY);
         doc.setFontSize(10);
-        doc.text("Thank you for your order!", 14, doc.internal.pageSize.height - 10);
+        doc.setFont('helvetica', 'normal');
+        doc.text("Thank you for your business!", pageWidth / 2, footerY + 10, { align: 'center' });
 
 
         doc.save(`invoice_${order.id}.pdf`);
@@ -267,5 +306,4 @@ export default function OrderPage({ params }: { params: { id: string } }) {
         </div>
     );
 
-    
     
