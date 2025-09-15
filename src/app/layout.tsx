@@ -9,9 +9,6 @@ import Footer from "@/components/footer";
 import { CartProvider } from "@/lib/cart";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
-import AdminLayout from "./admin/layout";
-import { usePathname } from 'next/navigation'
-
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -41,12 +38,12 @@ export default function RootLayout({
         >
           <AuthProvider>
             <CartProvider>
-              <div className="flex flex-col min-h-screen">
-                <Header />
-                <main className="flex-grow pb-16 md:pb-0">{children}</main>
-                <Footer />
-              </div>
-              <Toaster />
+                <div className="flex flex-col min-h-screen">
+                  <Header />
+                  <main className="flex-grow pb-16 md:pb-0">{children}</main>
+                  <Footer />
+                </div>
+                <Toaster />
             </CartProvider>
           </AuthProvider>
         </ThemeProvider>
