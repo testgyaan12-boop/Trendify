@@ -1,53 +1,107 @@
 import Link from "next/link";
-import { Shirt, Twitter, Instagram, Facebook } from "lucide-react";
+import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
+import { Button } from "./ui/button";
 
 export default function Footer() {
   return (
-    <footer className="border-t">
-      <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div>
-            <Link href="/" className="flex items-center space-x-2 mb-4">
-              <Shirt className="h-8 w-8" />
-              <span className="font-bold text-xl">Vogue Vault</span>
-            </Link>
-            <p className="text-muted-foreground">Your one-stop shop for the latest fashion trends.</p>
+    <>
+      <footer className="border-t hidden md:block">
+        <div className="container mx-auto px-4 py-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+              <Link href="/" className="flex items-center space-x-2 mb-4">
+                <Shirt className="h-8 w-8" />
+                <span className="font-bold text-xl">Vogue Vault</span>
+              </Link>
+              <p className="text-muted-foreground">Your one-stop shop for the latest fashion trends.</p>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-4">Shop</h3>
+              <ul className="space-y-2">
+                <li><Link href="/products?category=men" className="text-muted-foreground hover:text-foreground">Men</Link></li>
+                <li><Link href="/products?category=women" className="text-muted-foreground hover:text-foreground">Women</Link></li>
+                <li><Link href="/products?category=kids" className="text-muted-foreground hover:text-foreground">Kids</Link></li>
+                <li><Link href="/products" className="text-muted-foreground hover:text-foreground">All Products</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-4">Customer Service</h3>
+              <ul className="space-y-2">
+                <li><Link href="/contact" className="text-muted-foreground hover:text-foreground">Contact Us</Link></li>
+                <li><Link href="/faq" className="text-muted-foreground hover:text-foreground">FAQ</Link></li>
+                <li><Link href="/shipping" className="text-muted-foreground hover:text-foreground">Shipping & Returns</Link></li>
+                <li><Link href="/track-order" className="text-muted-foreground hover:text-foreground">Track Order</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-4">Follow Us</h3>
+              <div className="flex space-x-4">
+                <Link href="#" className="text-muted-foreground hover:text-foreground"><Twitter /></Link>
+                <Link href="#" className="text-muted-foreground hover:text-foreground"><Instagram /></Link>
+                <Link href="#" className="text-muted-foreground hover:text-foreground"><Facebook /></Link>
+              </div>
+            </div>
           </div>
-          <div>
-            <h3 className="font-semibold mb-4">Shop</h3>
-            <ul className="space-y-2">
-              <li><Link href="/products?category=men" className="text-muted-foreground hover:text-foreground">Men</Link></li>
-              <li><Link href="/products?category=women" className="text-muted-foreground hover:text-foreground">Women</Link></li>
-              <li><Link href="/products?category=kids" className="text-muted-foreground hover:text-foreground">Kids</Link></li>
-              <li><Link href="/products" className="text-muted-foreground hover:text-foreground">All Products</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold mb-4">Customer Service</h3>
-            <ul className="space-y-2">
-              <li><Link href="/contact" className="text-muted-foreground hover:text-foreground">Contact Us</Link></li>
-              <li><Link href="/faq" className="text-muted-foreground hover:text-foreground">FAQ</Link></li>
-              <li><Link href="/shipping" className="text-muted-foreground hover:text-foreground">Shipping & Returns</Link></li>
-              <li><Link href="/track-order" className="text-muted-foreground hover:text-foreground">Track Order</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold mb-4">Follow Us</h3>
-            <div className="flex space-x-4">
-              <Link href="#" className="text-muted-foreground hover:text-foreground"><Twitter /></Link>
-              <Link href="#" className="text-muted-foreground hover:text-foreground"><Instagram /></Link>
-              <Link href="#" className="text-muted-foreground hover:text-foreground"><Facebook /></Link>
+          <div className="border-t mt-8 pt-8 flex flex-col md:flex-row justify-between items-center text-muted-foreground">
+            <p>&copy; {new Date().getFullYear()} Vogue Vault. All rights reserved.</p>
+            <div className="flex space-x-4 mt-4 md:mt-0">
+              <Link href="/privacy" className="hover:text-foreground">Privacy Policy</Link>
+              <Link href="/terms" className="hover:text-foreground">Terms of Service</Link>
             </div>
           </div>
         </div>
-        <div className="border-t mt-8 pt-8 flex flex-col md:flex-row justify-between items-center text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} Vogue Vault. All rights reserved.</p>
-          <div className="flex space-x-4 mt-4 md:mt-0">
-            <Link href="/privacy" className="hover:text-foreground">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-foreground">Terms of Service</Link>
-          </div>
+      </footer>
+      {/* Mobile Footer */}
+       <div className="fixed bottom-0 left-0 right-0 bg-background border-t shadow-lg md:hidden z-50">
+        <div className="container mx-auto px-4 h-16 flex justify-around items-center">
+            <Link href="/" className="flex flex-col items-center text-muted-foreground hover:text-primary">
+                <Home className="h-6 w-6"/>
+                <span className="text-xs">Home</span>
+            </Link>
+
+            <Sheet>
+                <SheetTrigger asChild>
+                    <Button variant="ghost" className="flex flex-col items-center h-auto text-muted-foreground hover:text-primary px-2">
+                        <ShoppingBag className="h-6 w-6"/>
+                        <span className="text-xs">Products</span>
+                    </Button>
+                </SheetTrigger>
+                <SheetContent side="bottom">
+                    <SheetHeader>
+                        <SheetTitle className="mb-4">Shop by Category</SheetTitle>
+                    </SheetHeader>
+                    <ul className="space-y-4">
+                        <li>
+                            <Link href="/products?category=men" className="text-lg font-medium hover:text-primary">
+                                Men
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/products?category=women" className="text-lg font-medium hover:text-primary">
+                                Women
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/products?category=kids" className="text-lg font-medium hover:text-primary">
+                                Kids
+                            </Link>
+                        </li>
+                         <li>
+                            <Link href="/products" className="text-lg font-medium hover:text-primary">
+                                All Products
+                            </Link>
+                        </li>
+                    </ul>
+                </SheetContent>
+            </Sheet>
+
+            <Link href="/orders" className="flex flex-col items-center text-muted-foreground hover:text-primary">
+                <Package className="h-6 w-6"/>
+                <span className="text-xs">Orders</span>
+            </Link>
         </div>
       </div>
-    </footer>
+    </>
   );
 }
