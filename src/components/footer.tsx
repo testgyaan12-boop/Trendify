@@ -2,10 +2,12 @@
 "use client";
 
 import Link from "next/link";
-import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User, Baby, Grip, LogIn, LogOut, UserPlus, Shield } from "lucide-react";
+import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User, Baby, Grip, LogIn, LogOut, UserPlus, Shield, ShoppingCart } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { Button } from "./ui/button";
 import { useAuth } from "@/lib/auth";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 const MaleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -30,7 +32,18 @@ const FemaleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 export default function Footer() {
   const { isLoggedIn, logout, isAdmin } = useAuth();
+  const pathname = usePathname();
   
+  const adminNavItems = [
+    { href: "/admin", label: "Dashboard", icon: Home },
+    { href: "/admin/products", label: "Products", icon: Package },
+    { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
+  ];
+
+  if (pathname.startsWith('/login/admin')) {
+      return null;
+  }
+
   return (
     <>
       <footer className="border-t hidden md:block">
@@ -82,120 +95,136 @@ export default function Footer() {
       {/* Mobile Footer */}
        <div className="fixed bottom-0 left-0 right-0 bg-background border-t shadow-lg md:hidden z-50">
         <div className="container mx-auto px-4 h-16 flex justify-around items-center">
-            <Link href="/" className="flex flex-col items-center text-muted-foreground hover:text-primary">
-                <Home className="h-6 w-6"/>
-                <span className="text-xs">Home</span>
-            </Link>
+            {isAdmin ? (
+                adminNavItems.map(({ href, label, icon: Icon }) => (
+                    <Link key={label} href={href} className={cn(
+                        "flex flex-col items-center hover:text-primary gap-1 w-20",
+                        pathname === href ? "text-primary font-semibold" : "text-muted-foreground"
+                    )}>
+                        <Icon className="h-6 w-6"/>
+                        <span className="text-xs text-center">{label}</span>
+                    </Link>
+                ))
+            ) : (
+            <>
+                <Link href="/" className={cn("flex flex-col items-center hover:text-primary gap-1", pathname === "/" ? "text-primary" : "text-muted-foreground")}>
+                    <Home className="h-6 w-6"/>
+                    <span className="text-xs">Home</span>
+                </Link>
 
-            <Sheet>
-                <SheetTrigger asChild>
-                    <Button variant="ghost" className="flex flex-col items-center h-auto text-muted-foreground hover:text-primary px-2">
-                        <ShoppingBag className="h-6 w-6"/>
-                        <span className="text-xs">Products</span>
-                    </Button>
-                </SheetTrigger>
-                <SheetContent side="bottom" className="h-auto">
-                    <SheetHeader>
-                        <SheetTitle className="mb-4 text-center">Shop by Category</SheetTitle>
-                    </SheetHeader>
-                    <div className="flex justify-around">
-                        <SheetClose asChild>
-                            <Link href="/products?category=men" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
-                                <MaleIcon className="h-6 w-6" />
-                                <span className="font-medium text-sm">Men</span>
-                            </Link>
-                        </SheetClose>
-                         <SheetClose asChild>
-                            <Link href="/products?category=women" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
-                                <FemaleIcon className="h-6 w-6" />
-                                <span className="font-medium text-sm">Women</span>
-                            </Link>
-                        </SheetClose>
-                         <SheetClose asChild>
-                            <Link href="/products?category=kids" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
-                                <Baby className="h-6 w-6" />
-                                <span className="font-medium text-sm">Kids</span>
-                            </Link>
-                        </SheetClose>
-                         <SheetClose asChild>
-                            <Link href="/products" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
-                                <Grip className="h-6 w-6" />
-                                <span className="font-medium text-sm">All</span>
-                            </Link>
-                        </SheetClose>
-                    </div>
-                </SheetContent>
-            </Sheet>
-
-            <Link href="/orders" className="flex flex-col items-center text-muted-foreground hover:text-primary">
-                <Package className="h-6 w-6"/>
-                <span className="text-xs">Orders</span>
-            </Link>
-
-             <Sheet>
-                <SheetTrigger asChild>
-                    <Button variant="ghost" className="flex flex-col items-center h-auto text-muted-foreground hover:text-primary px-2">
-                        <User className="h-6 w-6"/>
-                        <span className="text-xs">Profile</span>
-                    </Button>
-                </SheetTrigger>
-                <SheetContent side="bottom" className="h-auto">
-                    <SheetHeader>
-                        <SheetTitle className="mb-4 text-center">My Account</SheetTitle>
-                    </SheetHeader>
-                     {isLoggedIn ? (
+                <Sheet>
+                    <SheetTrigger asChild>
+                        <Button variant="ghost" className="flex flex-col items-center h-auto text-muted-foreground hover:text-primary px-2">
+                            <ShoppingBag className="h-6 w-6"/>
+                            <span className="text-xs">Products</span>
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent side="bottom" className="h-auto">
+                        <SheetHeader>
+                            <SheetTitle className="mb-4 text-center">Shop by Category</SheetTitle>
+                        </SheetHeader>
                         <div className="flex justify-around">
                             <SheetClose asChild>
-                                <Link href="/profile" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
-                                    <User className="h-6 w-6" />
-                                    <span className="font-medium text-sm">Profile</span>
+                                <Link href="/products?category=men" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                    <MaleIcon className="h-6 w-6" />
+                                    <span className="font-medium text-sm">Men</span>
                                 </Link>
                             </SheetClose>
                              <SheetClose asChild>
-                                <Link href="/orders" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
-                                    <Package className="h-6 w-6" />
-                                    <span className="font-medium text-sm">Orders</span>
-                                </Link>
-                            </SheetClose>
-                            <SheetClose asChild>
-                                <Link href={isAdmin ? "/admin" : "/login/admin"} className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
-                                    <Shield className="h-6 w-6" />
-                                    <span className="font-medium text-sm">Admin</span>
+                                <Link href="/products?category=women" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                    <FemaleIcon className="h-6 w-6" />
+                                    <span className="font-medium text-sm">Women</span>
                                 </Link>
                             </SheetClose>
                              <SheetClose asChild>
-                                <Button onClick={logout} variant="ghost" className="flex flex-col items-center h-auto text-destructive hover:text-destructive-foreground/80 p-2 gap-1">
-                                    <LogOut className="h-6 w-6" />
-                                    <span className="font-medium text-sm">Logout</span>
-                                </Button>
-                            </SheetClose>
-                        </div>
-                    ) : (
-                        <div className="flex justify-around">
-                             <SheetClose asChild>
-                                <Link href="/login" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
-                                    <LogIn className="h-6 w-6" />
-                                    <span className="font-medium text-sm">Login</span>
+                                <Link href="/products?category=kids" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                    <Baby className="h-6 w-6" />
+                                    <span className="font-medium text-sm">Kids</span>
                                 </Link>
                             </SheetClose>
                              <SheetClose asChild>
-                                <Link href="/signup" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
-                                    <UserPlus className="h-6 w-6" />
-                                    <span className="font-medium text-sm">Sign Up</span>
-                                </Link>
-                            </SheetClose>
-                              <SheetClose asChild>
-                                <Link href="/login/admin" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
-                                    <Shield className="h-6 w-6" />
-                                    <span className="font-medium text-sm">Admin</span>
+                                <Link href="/products" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                    <Grip className="h-6 w-6" />
+                                    <span className="font-medium text-sm">All</span>
                                 </Link>
                             </SheetClose>
                         </div>
-                    )}
-                </SheetContent>
-            </Sheet>
+                    </SheetContent>
+                </Sheet>
+
+                <Link href="/orders" className={cn("flex flex-col items-center hover:text-primary gap-1", pathname.startsWith("/orders") ? "text-primary" : "text-muted-foreground")}>
+                    <Package className="h-6 w-6"/>
+                    <span className="text-xs">Orders</span>
+                </Link>
+
+                 <Sheet>
+                    <SheetTrigger asChild>
+                        <Button variant="ghost" className="flex flex-col items-center h-auto text-muted-foreground hover:text-primary px-2">
+                            <User className="h-6 w-6"/>
+                            <span className="text-xs">Profile</span>
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent side="bottom" className="h-auto">
+                        <SheetHeader>
+                            <SheetTitle className="mb-4 text-center">My Account</SheetTitle>
+                        </SheetHeader>
+                         {isLoggedIn ? (
+                            <div className="flex justify-around">
+                                <SheetClose asChild>
+                                    <Link href="/profile" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                        <User className="h-6 w-6" />
+                                        <span className="font-medium text-sm">Profile</span>
+                                    </Link>
+                                </SheetClose>
+                                 <SheetClose asChild>
+                                    <Link href="/orders" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                        <Package className="h-6 w-6" />
+                                        <span className="font-medium text-sm">Orders</span>
+                                    </Link>
+                                </SheetClose>
+                                <SheetClose asChild>
+                                    <Link href={isAdmin ? "/admin" : "/login/admin"} className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                        <Shield className="h-6 w-6" />
+                                        <span className="font-medium text-sm">Admin</span>
+                                    </Link>
+                                </SheetClose>
+                                 <SheetClose asChild>
+                                    <Button onClick={logout} variant="ghost" className="flex flex-col items-center h-auto text-destructive hover:text-destructive-foreground/80 p-2 gap-1">
+                                        <LogOut className="h-6 w-6" />
+                                        <span className="font-medium text-sm">Logout</span>
+                                    </Button>
+                                </SheetClose>
+                            </div>
+                        ) : (
+                            <div className="flex justify-around">
+                                 <SheetClose asChild>
+                                    <Link href="/login" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                        <LogIn className="h-6 w-6" />
+                                        <span className="font-medium text-sm">Login</span>
+                                    </Link>
+                                </SheetClose>
+                                 <SheetClose asChild>
+                                    <Link href="/signup" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                        <UserPlus className="h-6 w-6" />
+                                        <span className="font-medium text-sm">Sign Up</span>
+                                    </Link>
+                                </SheetClose>
+                                  <SheetClose asChild>
+                                    <Link href="/login/admin" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                        <Shield className="h-6 w-6" />
+                                        <span className="font-medium text-sm">Admin</span>
+                                    </Link>
+                                </SheetClose>
+                            </div>
+                        )}
+                    </SheetContent>
+                </Sheet>
+            </>
+            )}
         </div>
       </div>
     </>
   );
 }
+
+    
