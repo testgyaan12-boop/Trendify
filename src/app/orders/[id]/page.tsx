@@ -12,44 +12,75 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { productsWithSingleImage as products } from "@/lib/products";
-import { Download, Truck } from "lucide-react";
+import { Download, Loader2, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
+import { useEffect, useState } from "react";
 
 // Extend jsPDF with autoTable
 interface jsPDFWithAutoTable extends jsPDF {
     autoTable: (options: any) => jsPDF;
 }
 
-
 // This is a dummy order object. In a real application, you would fetch this from your database.
 const getOrderDetails = (orderId: string) => {
-    return {
-        id: orderId,
-        date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
-        status: "Processing",
-        shippingAddress: {
-            name: "John Doe",
-            address: "123 Main St, Anytown, CA 12345",
+    // This is a dummy data structure.
+    // In a real app, you'd fetch this based on the ID.
+    const allOrders = [
+        {
+            id: "123",
+            date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+            status: "Processing",
+            shippingAddress: { name: "John Doe", address: "123 Main St, Anytown, CA 12345" },
+            items: [ { ...products[0], quantity: 1, size: 'M' }, { ...products[2], quantity: 2, size: '4T' } ],
+            subtotal: 129.97, shipping: 0, taxes: 10.40, total: 140.37,
         },
-        items: [
-            { ...products[0], quantity: 1, size: 'M' },
-            { ...products[2], quantity: 2, size: '4T' },
-        ],
-        subtotal: 129.97,
-        shipping: 0,
-        taxes: 10.40,
-        total: 140.37,
-    }
+        {
+            id: "124",
+            date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+            status: "Delivered",
+            shippingAddress: { name: "John Doe", address: "123 Main St, Anytown, CA 12345" },
+            items: [{ ...products[1], quantity: 1, size: 'S' }],
+            subtotal: 89.99, shipping: 0, taxes: 7.20, total: 97.19,
+        },
+        {
+            id: "125",
+            date: new Date(new Date().setDate(new Date().getDate() - 5)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+            status: "Shipped",
+            shippingAddress: { name: "John Doe", address: "123 Main St, Anytown, CA 12345" },
+            items: [{ ...products[3], quantity: 1, size: 'L' }],
+            subtotal: 45.00, shipping: 0, taxes: 3.60, total: 48.60,
+        },
+        {
+            id: "126",
+            date: new Date(new Date().setMonth(new Date().getMonth() - 2)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+            status: "Delivered",
+            shippingAddress: { name: "John Doe", address: "123 Main St, Anytown, CA 12345" },
+            items: [{ ...products[4], quantity: 1, size: 'M' }],
+            subtotal: 75.50, shipping: 0, taxes: 6.04, total: 81.54,
+        },
+    ];
+    return allOrders.find(o => o.id === orderId) || null;
 }
+
+type Order = NonNullable<ReturnType<typeof getOrderDetails>>;
 
 
 export default function OrderPage({ params }: { params: { id: string } }) {
-    const order = getOrderDetails(params.id);
+    const [order, setOrder] = useState<Order | null>(null);
+
+    useEffect(() => {
+        if(params.id) {
+            const orderDetails = getOrderDetails(params.id);
+            setOrder(orderDetails);
+        }
+    }, [params.id]);
+
 
     const handleDownloadInvoice = () => {
+        if (!order) return;
         const doc = new jsPDF() as jsPDFWithAutoTable;
 
         // Add Header
@@ -105,6 +136,14 @@ export default function OrderPage({ params }: { params: { id: string } }) {
         doc.save(`invoice_${order.id}.pdf`);
     }
 
+    if (!order) {
+        return (
+            <div className="flex items-center justify-center h-[50vh]">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        );
+    }
+
     return (
         <div className="container mx-auto px-4 py-8">
             <Breadcrumb className="mb-8">
@@ -134,12 +173,12 @@ export default function OrderPage({ params }: { params: { id: string } }) {
                         Placed on {order.date}
                     </p>
                 </div>
-                 <div className="flex gap-2">
-                    <Button variant="outline" onClick={handleDownloadInvoice}>
+                 <div className="flex gap-2 w-full md:w-auto">
+                    <Button variant="outline" onClick={handleDownloadInvoice} className="w-1/2 md:w-auto">
                         <Download className="mr-2 h-4 w-4" />
                         Download Invoice
                     </Button>
-                    <Button asChild>
+                    <Button asChild className="w-1/2 md:w-auto">
                         <Link href="/products">Continue Shopping</Link>
                     </Button>
                 </div>
@@ -226,4 +265,5 @@ export default function OrderPage({ params }: { params: { id: string } }) {
 
         </div>
     );
-}
+
+    
