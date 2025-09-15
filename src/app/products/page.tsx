@@ -1,4 +1,3 @@
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { productsWithSingleImage as products } from '@/lib/products';
@@ -35,25 +34,27 @@ export default function ProductsPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
         {products.map((product) => (
-            <Card key={product.id}>
-            <CardContent className="p-4">
+            <Card key={product.id} className="overflow-hidden group">
+            <CardContent className="p-0">
                 <Link href={`/products/${product.id}`}>
-                <div className="relative w-full h-64">
+                <div className="relative w-full h-80">
                     <Image
                     src={product.image}
                     alt={product.name}
                     fill
-                    className="object-cover rounded-md"
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
                     data-ai-hint="fashion product"
                     />
                 </div>
                 </Link>
-                <h3 className="mt-4 font-semibold text-lg">{product.name}</h3>
-                <p className="text-muted-foreground mt-1">{product.category}</p>
-                <p className="font-bold mt-2">${product.price.toFixed(2)}</p>
-                <Button asChild className="mt-4 w-full">
-                <Link href={`/products/${product.id}`}>View Product</Link>
-                </Button>
+                <div className="p-4">
+                  <h3 className="font-semibold text-lg">{product.name}</h3>
+                  <p className="text-muted-foreground mt-1">{product.category}</p>
+                  <p className="font-bold mt-2">${product.price.toFixed(2)}</p>
+                  <Button asChild className="mt-4 w-full">
+                  <Link href={`/products/${product.id}`}>View Product</Link>
+                  </Button>
+                </div>
             </CardContent>
             </Card>
         ))}
