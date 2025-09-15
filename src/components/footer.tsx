@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag } from "lucide-react";
+import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { Button } from "./ui/button";
 
@@ -100,6 +100,32 @@ export default function Footer() {
                 <Package className="h-6 w-6"/>
                 <span className="text-xs">Orders</span>
             </Link>
+
+             <Sheet>
+                <SheetTrigger asChild>
+                    <Button variant="ghost" className="flex flex-col items-center h-auto text-muted-foreground hover:text-primary px-2">
+                        <User className="h-6 w-6"/>
+                        <span className="text-xs">Profile</span>
+                    </Button>
+                </SheetTrigger>
+                <SheetContent side="bottom">
+                    <SheetHeader>
+                        <SheetTitle className="mb-4">My Account</SheetTitle>
+                    </SheetHeader>
+                    <ul className="space-y-4">
+                        <li>
+                            <Link href="/login" className="text-lg font-medium hover:text-primary">
+                                Login
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/signup" className="text-lg font-medium hover:text-primary">
+                                Sign Up
+                            </Link>
+                        </li>
+                    </ul>
+                </SheetContent>
+            </Sheet>
         </div>
       </div>
     </>
