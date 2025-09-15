@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/lib/auth";
@@ -73,7 +74,7 @@ export default function ProfilePage() {
         <CardContent>
           <Separator />
           <div className="mt-6 space-y-4">
-            <Link href="/profile" className="flex items-center p-3 rounded-lg hover:bg-secondary">
+            <Link href="/profile/account-details" className="flex items-center p-3 rounded-lg hover:bg-secondary">
               <User className="mr-3 h-5 w-5 text-muted-foreground" />
               <span>Account Details</span>
             </Link>
