@@ -9,7 +9,6 @@ import { Minus, Plus, Share2, Star } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useCart } from '@/lib/cart';
 import { toast } from "sonner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
@@ -75,6 +74,7 @@ export default function ProductDetailsClient({ product }: { product: Product }) 
   };
 
   return (
+    <>
     <div className="grid md:grid-cols-2 gap-12">
       {/* Image Gallery */}
       <div className="flex flex-col gap-4">
@@ -149,49 +149,60 @@ export default function ProductDetailsClient({ product }: { product: Product }) 
             </Button>
           )}
         </div>
-        <Tabs defaultValue="description" className="mt-8">
-            <TabsList>
-                <TabsTrigger value="description">Description</TabsTrigger>
-                <TabsTrigger value="reviews">Reviews</TabsTrigger>
-                <TabsTrigger value="shipping">Shipping & Returns</TabsTrigger>
-            </TabsList>
-            <TabsContent value="description" className="mt-4 text-muted-foreground leading-relaxed">
-                 {product.description}
-            </TabsContent>
-            <TabsContent value="reviews" className="mt-4">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Customer Reviews</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        {product.reviews.map((review, index) => (
-                            <div key={index} className="flex gap-4">
-                                <Avatar>
-                                    <AvatarImage src={`https://picsum.photos/seed/review${index}/40/40`} />
-                                    <AvatarFallback>{review.author.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                <div className="flex-grow">
-                                    <div className="flex items-center justify-between">
-                                        <p className="font-semibold">{review.author}</p>
-                                        <div className="flex items-center gap-1">
-                                            {[...Array(5)].map((_, i) => (
-                                                <Star key={i} className={`h-4 w-4 ${i < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-muted-foreground'}`} />
-                                            ))}
-                                        </div>
-                                    </div>
-                                    <p className="text-muted-foreground mt-2">{review.comment}</p>
-                                </div>
-                            </div>
-                        ))}
-                    </CardContent>
-                </Card>
-            </TabsContent>
-            <TabsContent value="shipping" className="mt-4 text-muted-foreground space-y-4 leading-relaxed">
-                 <p>{product.shippingReturns.shipping}</p>
-                 <p>{product.shippingReturns.returns}</p>
-            </TabsContent>
-        </Tabs>
       </div>
     </div>
+    <div className="mt-16 grid md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+        <Card className="lg:col-span-1 xl:col-span-1">
+            <CardHeader>
+                <CardTitle>Description</CardTitle>
+            </CardHeader>
+            <CardContent className="text-muted-foreground leading-relaxed">
+                {product.description}
+            </CardContent>
+        </Card>
+        <Card className="lg:col-span-1 xl:col-span-2">
+            <CardHeader>
+                <CardTitle>Customer Reviews</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                {product.reviews.map((review, index) => (
+                    <div key={index} className="flex gap-4">
+                        <Avatar>
+                            <AvatarImage src={`https://picsum.photos/seed/review${index}/40/40`} />
+                            <AvatarFallback>{review.author.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-grow">
+                            <div className="flex items-center justify-between">
+                                <p className="font-semibold">{review.author}</p>
+                                <div className="flex items-center gap-1">
+                                    {[...Array(5)].map((_, i) => (
+                                        <Star key={i} className={`h-4 w-4 ${i < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-muted-foreground'}`} />
+                                    ))}
+                                </div>
+                            </div>
+                            <p className="text-muted-foreground mt-2">{review.comment}</p>
+                        </div>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+        <Card className="lg:col-span-2 xl:col-span-3">
+             <CardHeader>
+                <CardTitle>Shipping & Returns</CardTitle>
+            </CardHeader>
+            <CardContent className="text-muted-foreground space-y-4 leading-relaxed">
+                <div>
+                    <h4 className="font-semibold text-foreground mb-1">Shipping</h4>
+                    <p>{product.shippingReturns.shipping}</p>
+                </div>
+                <div>
+                    <h4 className="font-semibold text-foreground mb-1">Returns</h4>
+                    <p>{product.shippingReturns.returns}</p>
+                </div>
+            </CardContent>
+        </Card>
+    </div>
+    </>
   );
 }
+
