@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User, Baby, Grip } from "lucide-react";
+import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User, Baby, Grip, LogIn, LogOut, UserPlus } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { Button } from "./ui/button";
 import { useAuth } from "@/lib/auth";
@@ -139,51 +139,46 @@ export default function Footer() {
                         <span className="text-xs">Profile</span>
                     </Button>
                 </SheetTrigger>
-                <SheetContent side="bottom">
+                <SheetContent side="bottom" className="h-auto">
                     <SheetHeader>
-                        <SheetTitle className="mb-4">My Account</SheetTitle>
+                        <SheetTitle className="mb-4 text-center">My Account</SheetTitle>
                     </SheetHeader>
                      {isLoggedIn ? (
-                        <ul className="space-y-4">
-                             <li>
-                                <SheetClose asChild>
-                                    <Link href="/profile" className="text-lg font-medium hover:text-primary">
-                                        My Profile
-                                    </Link>
-                                </SheetClose>
-                            </li>
-                             <li>
-                                <SheetClose asChild>
-                                    <Link href="/orders" className="text-lg font-medium hover:text-primary">
-                                        My Orders
-                                    </Link>
-                                </SheetClose>
-                            </li>
-                            <li>
-                                <SheetClose asChild>
-                                    <Button onClick={logout} variant="ghost" className="text-lg font-medium hover:text-primary p-0">
-                                        Logout
-                                    </Button>
-                                </SheetClose>
-                            </li>
-                        </ul>
+                        <div className="flex justify-around">
+                            <SheetClose asChild>
+                                <Link href="/profile" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                    <User className="h-6 w-6" />
+                                    <span className="font-medium text-sm">Profile</span>
+                                </Link>
+                            </SheetClose>
+                             <SheetClose asChild>
+                                <Link href="/orders" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                    <Package className="h-6 w-6" />
+                                    <span className="font-medium text-sm">Orders</span>
+                                </Link>
+                            </SheetClose>
+                             <SheetClose asChild>
+                                <Button onClick={logout} variant="ghost" className="flex flex-col items-center h-auto text-muted-foreground hover:text-primary p-2 gap-1">
+                                    <LogOut className="h-6 w-6" />
+                                    <span className="font-medium text-sm">Logout</span>
+                                </Button>
+                            </SheetClose>
+                        </div>
                     ) : (
-                        <ul className="space-y-4">
-                            <li>
-                                <SheetClose asChild>
-                                    <Link href="/login" className="text-lg font-medium hover:text-primary">
-                                        Login
-                                    </Link>
-                                </SheetClose>
-                            </li>
-                            <li>
-                                <SheetClose asChild>
-                                    <Link href="/signup" className="text-lg font-medium hover:text-primary">
-                                        Sign Up
-                                    </Link>
-                                </SheetClose>
-                            </li>
-                        </ul>
+                        <div className="flex justify-around">
+                             <SheetClose asChild>
+                                <Link href="/login" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                    <LogIn className="h-6 w-6" />
+                                    <span className="font-medium text-sm">Login</span>
+                                </Link>
+                            </SheetClose>
+                             <SheetClose asChild>
+                                <Link href="/signup" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                    <UserPlus className="h-6 w-6" />
+                                    <span className="font-medium text-sm">Sign Up</span>
+                                </Link>
+                            </SheetClose>
+                        </div>
                     )}
                 </SheetContent>
             </Sheet>
@@ -192,5 +187,3 @@ export default function Footer() {
     </>
   );
 }
-
-    
