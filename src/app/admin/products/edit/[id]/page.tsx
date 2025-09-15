@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -12,24 +12,41 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { products } from "@/lib/products";
+import { products, Product } from "@/lib/products";
 
 export default function EditProductPage() {
   const router = useRouter();
   const params = useParams();
-  const productId = params.id ? parseInt(Array.isArray(params.id) ? params.id[0] : params.id, 10) : NaN;
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
+  const productId = id ? parseInt(id, 10) : NaN;
   
-  // In a real app, you'd fetch this data. Here we find it from the dummy data.
-  const productToEdit = products.find(p => p.id === productId);
+  const [productToEdit, setProductToEdit] = useState<Product | undefined>(undefined);
+  const [name, setName] = useState('');
+  const [price, setPrice] = useState(0);
+  const [category, setCategory] = useState('Men');
+  const [status, setStatus] = useState('Live');
+  const [availability, setAvailability] = useState('In Stock');
+  const [description, setDescription] = useState('');
+  const [sizes, setSizes] = useState('');
+  const [images, setImages] = useState('');
 
-  const [name, setName] = useState(productToEdit?.name || '');
-  const [price, setPrice] = useState(productToEdit?.price || 0);
-  const [category, setCategory] = useState(productToEdit?.category || 'Men');
-  const [status, setStatus] = useState(productToEdit?.status || 'Live');
-  const [availability, setAvailability] = useState(productToEdit?.availability || 'In Stock');
-  const [description, setDescription] = useState(productToEdit?.description || '');
-  const [sizes, setSizes] = useState(productToEdit?.sizes.join(', ') || '');
-  const [images, setImages] = useState(productToEdit?.images.join('\n') || '');
+  useEffect(() => {
+    if (!isNaN(productId)) {
+      const foundProduct = products.find(p => p.id === productId);
+      setProductToEdit(foundProduct);
+      if (foundProduct) {
+        setName(foundProduct.name);
+        setPrice(foundProduct.price);
+        setCategory(foundProduct.category);
+        setStatus(foundProduct.status);
+        setAvailability(foundProduct.availability);
+        setDescription(foundProduct.description);
+        setSizes(foundProduct.sizes.join(', '));
+        setImages(foundProduct.images.join('\n'));
+      }
+    }
+  }, [productId]);
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,3 +170,5 @@ export default function EditProductPage() {
     </div>
   );
 }
+
+    
