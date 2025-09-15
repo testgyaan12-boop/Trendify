@@ -180,29 +180,31 @@ export default function AdminProductsPage() {
                      {/* Mobile View: Card Layout */}
                     <div className="grid grid-cols-1 gap-4 sm:hidden">
                         {productList.map(product => (
-                            <Card key={product.id}>
-                                <CardHeader className="flex flex-row gap-4 items-start p-4">
-                                    <div className="relative w-20 h-20 flex-shrink-0">
-                                        <Image
-                                            alt={product.name}
-                                            className="aspect-square rounded-md object-cover"
-                                            fill
-                                            src={product.image}
-                                        />
-                                    </div>
-                                    <div className="flex-grow">
-                                        <p className="font-semibold">{product.name}</p>
-                                        <p className="text-sm text-muted-foreground">₹{product.price.toFixed(2)}</p>
-                                        <div className="flex items-center gap-2 mt-2">
-                                            {renderStatusDropdown(product)}
-                                            {renderAvailabilityDropdown(product)}
+                            <Card key={product.id} className="overflow-hidden">
+                                <CardHeader className="flex flex-col gap-4 p-4">
+                                    <div className="flex items-start gap-4">
+                                        <div className="relative w-24 h-24 flex-shrink-0">
+                                            <Image
+                                                alt={product.name}
+                                                className="aspect-square rounded-md object-cover"
+                                                fill
+                                                src={product.image}
+                                            />
                                         </div>
+                                        <div className="flex-grow">
+                                            <p className="font-semibold">{product.name}</p>
+                                            <p className="text-sm font-bold">₹{product.price.toFixed(2)}</p>
+                                            <div className="flex items-center gap-2 mt-2">
+                                                {renderStatusDropdown(product)}
+                                                {renderAvailabilityDropdown(product)}
+                                            </div>
+                                        </div>
+                                        <ProductRowActions product={product} onDelete={handleDelete} />
                                     </div>
-                                    <ProductRowActions product={product} onDelete={handleDelete} />
+                                    <div>
+                                         <p className="text-sm text-muted-foreground line-clamp-2">{product.description}</p>
+                                    </div>
                                 </CardHeader>
-                                <CardContent className="p-4 pt-0">
-                                     <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{product.description}</p>
-                                </CardContent>
                             </Card>
                         ))}
                     </div>
@@ -259,7 +261,7 @@ export default function AdminProductsPage() {
                         <AlertDialogHeader>
                             <AlertDialogTitle>Confirm Change</AlertDialogTitle>
                             <AlertDialogDescription>
-                                Are you sure you want to change the {changeInfo.type} for product #{changeInfo.product.name} to <span className="font-semibold">{changeInfo.newValue}</span>?
+                                Are you sure you want to change the {changeInfo.type} for product <span className="font-semibold">{changeInfo.product.name}</span> to <span className="font-semibold">{changeInfo.newValue}</span>?
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
@@ -272,5 +274,3 @@ export default function AdminProductsPage() {
         </div>
     )
 }
-
-    
