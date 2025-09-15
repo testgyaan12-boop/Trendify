@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User, Baby, Grip, LogIn, LogOut, UserPlus } from "lucide-react";
+import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User, Baby, Grip, LogIn, LogOut, UserPlus, Shield } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { Button } from "./ui/button";
 import { useAuth } from "@/lib/auth";
@@ -158,7 +158,13 @@ export default function Footer() {
                                 </Link>
                             </SheetClose>
                              <SheetClose asChild>
-                                <Button onClick={logout} variant="ghost" className="flex flex-col items-center h-auto text-muted-foreground hover:text-primary p-2 gap-1">
+                                <Link href="/admin" className="flex flex-col items-center text-muted-foreground hover:text-primary p-2 gap-1">
+                                    <Shield className="h-6 w-6" />
+                                    <span className="font-medium text-sm">Admin</span>
+                                </Link>
+                            </SheetClose>
+                             <SheetClose asChild>
+                                <Button onClick={logout} variant="ghost" className="flex flex-col items-center h-auto text-destructive hover:text-destructive-foreground/80 p-2 gap-1">
                                     <LogOut className="h-6 w-6" />
                                     <span className="font-medium text-sm">Logout</span>
                                 </Button>

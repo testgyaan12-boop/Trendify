@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -8,6 +9,8 @@ import Footer from "@/components/footer";
 import { CartProvider } from "@/lib/cart";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
+import AdminLayout from "./admin/layout";
+import { usePathname } from 'next/navigation'
 
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
