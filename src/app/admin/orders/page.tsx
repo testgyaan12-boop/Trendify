@@ -9,10 +9,21 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { useState, useMemo, useTransition } from "react";
+import { useState, useMemo, useTransition, ReactNode } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 
 const initialOrders = [
@@ -28,6 +39,8 @@ const initialOrders = [
 type OrderStatus = "Processing" | "Shipped" | "Delivered";
 const STATUSES: OrderStatus[] = ["Processing", "Shipped", "Delivered"];
 
+type Order = typeof initialOrders[0];
+
 const getStatusBadgeVariant = (status: OrderStatus) => {
     switch (status) {
         case "Delivered": return "secondary";
@@ -37,11 +50,54 @@ const getStatusBadgeVariant = (status: OrderStatus) => {
     }
 }
 
+const StatusChangeDialog = ({
+    trigger,
+    order,
+    newStatus,
+    onConfirm
+}: {
+    trigger: ReactNode,
+    order: Order,
+    newStatus: OrderStatus,
+    onConfirm: () => void
+}) => {
+    return (
+        <AlertDialog>
+            <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Confirm Status Change</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Are you sure you want to change the status for order #{order.id} from <span className="font-semibold">{order.status}</span> to <span className="font-semibold">{newStatus}</span>?
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={onConfirm}>Confirm</AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+    );
+};
+
 const OrderList = ({ orders, onStatusChange, onCopy }: { 
     orders: typeof initialOrders, 
     onStatusChange: (orderId: string, newStatus: OrderStatus) => void,
     onCopy: (id: string) => void
 }) => {
+    const [statusChangeInfo, setStatusChangeInfo] = useState<{ order: Order, newStatus: OrderStatus} | null>(null);
+
+    const handleValueChange = (order: Order, newStatus: OrderStatus) => {
+        setStatusChangeInfo({ order, newStatus });
+    };
+    
+    const confirmStatusChange = () => {
+        if(statusChangeInfo) {
+            onStatusChange(statusChangeInfo.order.id, statusChangeInfo.newStatus);
+            setStatusChangeInfo(null);
+        }
+    }
+
 
     if (orders.length === 0) {
         return (
@@ -50,6 +106,33 @@ const OrderList = ({ orders, onStatusChange, onCopy }: {
             </div>
         )
     }
+
+    const renderStatusDropdown = (order: Order) => (
+         <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="flex items-center gap-2">
+                    <Badge className="text-xs" variant={getStatusBadgeVariant(order.status as OrderStatus)}>
+                        {order.status}
+                    </Badge>
+                    <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+                <DropdownMenuLabel>Change status</DropdownMenuLabel>
+                 <DropdownMenuRadioGroup 
+                    value={order.status} 
+                    onValueChange={(newStatus) => handleValueChange(order, newStatus as OrderStatus)}
+                >
+                    {STATUSES.map(status => (
+                        <DropdownMenuRadioItem key={status} value={status} onSelect={(e) => e.preventDefault()}>
+                            {status}
+                        </DropdownMenuRadioItem>
+                    ))}
+                </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+
 
     return (
         <>
@@ -76,25 +159,7 @@ const OrderList = ({ orders, onStatusChange, onCopy }: {
                         </CardHeader>
                         <CardContent className="p-4 pt-0 text-sm">
                             <div className="flex justify-between items-center">
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="outline" size="sm" className="flex items-center gap-2">
-                                            <Badge className="text-xs" variant={getStatusBadgeVariant(order.status as OrderStatus)}>
-                                                {order.status}
-                                            </Badge>
-                                            <ChevronDown className="h-3 w-3 text-muted-foreground" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="start">
-                                        <DropdownMenuLabel>Change status</DropdownMenuLabel>
-                                        <DropdownMenuRadioGroup value={order.status} onValueChange={(newStatus) => onStatusChange(order.id, newStatus as OrderStatus)}>
-                                            {STATUSES.map(status => (
-                                                <DropdownMenuRadioItem key={status} value={status}>{status}</DropdownMenuRadioItem>
-                                            ))}
-                                        </DropdownMenuRadioGroup>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-
+                               {renderStatusDropdown(order)}
                                 <div className="text-right">
                                     <p className="font-bold">₹{order.total.toFixed(2)}</p>
                                     <p className="text-muted-foreground">{new Date(order.date).toLocaleDateString()}</p>
@@ -124,24 +189,7 @@ const OrderList = ({ orders, onStatusChange, onCopy }: {
                             <div className="hidden text-sm text-muted-foreground md:inline">{order.email}</div>
                         </TableCell>
                         <TableCell className="hidden sm:table-cell">
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" size="sm" className="flex items-center gap-2">
-                                        <Badge className="text-xs" variant={getStatusBadgeVariant(order.status as OrderStatus)}>
-                                            {order.status}
-                                        </Badge>
-                                        <ChevronDown className="h-3 w-3 text-muted-foreground" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="start">
-                                    <DropdownMenuLabel>Change status</DropdownMenuLabel>
-                                    <DropdownMenuRadioGroup value={order.status} onValueChange={(newStatus) => onStatusChange(order.id, newStatus as OrderStatus)}>
-                                        {STATUSES.map(status => (
-                                            <DropdownMenuRadioItem key={status} value={status}>{status}</DropdownMenuRadioItem>
-                                        ))}
-                                    </DropdownMenuRadioGroup>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
+                           {renderStatusDropdown(order)}
                         </TableCell>
                          <TableCell className="hidden md:table-cell">{new Date(order.date).toLocaleDateString()}</TableCell>
                         <TableCell className="text-right">₹{order.total.toFixed(2)}</TableCell>
@@ -154,6 +202,22 @@ const OrderList = ({ orders, onStatusChange, onCopy }: {
                    ))}
                 </TableBody>
             </Table>
+            {statusChangeInfo && (
+                <AlertDialog open onOpenChange={() => setStatusChangeInfo(null)}>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Confirm Status Change</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Are you sure you want to change the status for order #{statusChangeInfo.order.id} from <span className="font-semibold">{statusChangeInfo.order.status}</span> to <span className="font-semibold">{statusChangeInfo.newStatus}</span>?
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={confirmStatusChange}>Confirm</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            )}
         </>
     );
 }
@@ -245,3 +309,5 @@ export default function AdminOrdersPage() {
         </div>
     )
 }
+
+    
