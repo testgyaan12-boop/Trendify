@@ -61,27 +61,27 @@ export default function CartClient() {
         </div>
         <div className="space-y-4">
           {items.map(item => (
-            <div key={item.id + item.size} className="flex items-center gap-4 p-4 border rounded-lg shadow-sm">
-              <div className="relative w-24 h-24 rounded-md overflow-hidden flex-shrink-0">
+            <div key={item.id + item.size} className="flex items-start sm:items-center gap-4 p-4 border rounded-lg shadow-sm">
+              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-md overflow-hidden flex-shrink-0">
                 <Image src={item.image} alt={item.name} fill className="object-cover" />
               </div>
-              <div className="flex-grow grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                <div className="md:col-span-1">
+              <div className="flex-grow flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex-grow">
                     <Link href={`/products/${item.id}`} className="font-semibold text-lg hover:underline">{item.name}</Link>
                     <p className="text-sm text-muted-foreground">Size: {item.size}</p>
-                    <p className="font-bold md:hidden mt-2">${item.price.toFixed(2)}</p>
+                    <p className="font-bold sm:hidden mt-2">${item.price.toFixed(2)}</p>
                 </div>
-                <div className="flex items-center border rounded-md w-fit">
-                    <Button variant="ghost" size="icon" onClick={() => updateItemQuantity(item.id, item.size, item.quantity - 1)}>
-                        <Minus className="h-4 w-4" />
-                    </Button>
-                    <span className="w-10 text-center">{item.quantity}</span>
-                    <Button variant="ghost" size="icon" onClick={() => updateItemQuantity(item.id, item.size, item.quantity + 1)}>
-                        <Plus className="h-4 w-4" />
-                    </Button>
-                </div>
-                <div className="flex items-center justify-end gap-2">
-                    <p className="font-bold text-lg hidden md:block">${(item.price * item.quantity).toFixed(2)}</p>
+                 <div className="flex items-center gap-4">
+                    <div className="flex items-center border rounded-md w-fit">
+                        <Button variant="ghost" size="icon" onClick={() => updateItemQuantity(item.id, item.size, item.quantity - 1)}>
+                            <Minus className="h-4 w-4" />
+                        </Button>
+                        <span className="w-10 text-center">{item.quantity}</span>
+                        <Button variant="ghost" size="icon" onClick={() => updateItemQuantity(item.id, item.size, item.quantity + 1)}>
+                            <Plus className="h-4 w-4" />
+                        </Button>
+                    </div>
+                    <p className="font-bold text-lg hidden sm:block">${(item.price * item.quantity).toFixed(2)}</p>
                      <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
