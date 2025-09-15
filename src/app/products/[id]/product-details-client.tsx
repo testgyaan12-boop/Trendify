@@ -6,11 +6,26 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Minus, Plus } from 'lucide-react';
 import type { Product } from '@/lib/products';
+import { useCart } from '@/lib/cart';
+import { toast } from "sonner";
 
 export default function ProductDetailsClient({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(product.images[0]);
   const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
+  const { addItem } = useCart();
+
+  const handleAddToCart = () => {
+    addItem({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.images[0],
+        size: selectedSize,
+        quantity: quantity,
+    });
+    toast.success(`${product.name} added to cart!`);
+  };
 
   return (
     <div className="grid md:grid-cols-2 gap-12">
@@ -81,7 +96,7 @@ export default function ProductDetailsClient({ product }: { product: Product }) 
               <Plus className="h-4 w-4" />
             </Button>
           </div>
-          <Button size="lg" className="flex-grow">Add to Cart</Button>
+          <Button size="lg" className="flex-grow" onClick={handleAddToCart}>Add to Cart</Button>
         </div>
       </div>
     </div>
