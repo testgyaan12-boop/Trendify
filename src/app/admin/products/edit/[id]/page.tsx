@@ -17,8 +17,6 @@ import { products, Product } from "@/lib/products";
 export default function EditProductPage() {
   const router = useRouter();
   const params = useParams();
-  const id = Array.isArray(params.id) ? params.id[0] : params.id;
-  const productId = id ? parseInt(id, 10) : NaN;
   
   const [productToEdit, setProductToEdit] = useState<Product | undefined>(undefined);
   const [name, setName] = useState('');
@@ -31,6 +29,8 @@ export default function EditProductPage() {
   const [images, setImages] = useState('');
 
   useEffect(() => {
+    const id = Array.isArray(params.id) ? params.id[0] : params.id;
+    const productId = id ? parseInt(id, 10) : NaN;
     if (!isNaN(productId)) {
       const foundProduct = products.find(p => p.id === productId);
       setProductToEdit(foundProduct);
@@ -45,7 +45,7 @@ export default function EditProductPage() {
         setImages(foundProduct.images.join('\n'));
       }
     }
-  }, [productId]);
+  }, [params.id]);
 
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -170,5 +170,3 @@ export default function EditProductPage() {
     </div>
   );
 }
-
-    
