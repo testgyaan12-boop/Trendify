@@ -129,6 +129,13 @@ export default function Footer() {
                         <ul className="space-y-4">
                              <li>
                                 <SheetClose asChild>
+                                    <Link href="/profile" className="text-lg font-medium hover:text-primary">
+                                        My Profile
+                                    </Link>
+                                </SheetClose>
+                            </li>
+                             <li>
+                                <SheetClose asChild>
                                     <Link href="/orders" className="text-lg font-medium hover:text-primary">
                                         My Orders
                                     </Link>

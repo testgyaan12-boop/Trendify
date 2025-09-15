@@ -81,6 +81,7 @@ export default function Header() {
               <DropdownMenuContent align="end">
                 {isLoggedIn ? (
                   <>
+                    <DropdownMenuItem asChild><Link href="/profile">My Profile</Link></DropdownMenuItem>
                     <DropdownMenuItem asChild><Link href="/orders">My Orders</Link></DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={logout}>Logout</DropdownMenuItem>
@@ -114,7 +115,7 @@ export default function Header() {
             </SheetTrigger>
             <SheetContent side="right">
               <SheetHeader>
-                <SheetTitle>Mobile Menu</SheetTitle>
+                <SheetTitle>Menu</SheetTitle>
               </SheetHeader>
               <div className="flex flex-col space-y-4">
                 <Link href="/" className="flex items-center space-x-2">
