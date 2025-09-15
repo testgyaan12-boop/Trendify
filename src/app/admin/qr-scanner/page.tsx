@@ -1,15 +1,17 @@
 
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useTransition, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import jsQR from "jsqr";
-import { Camera, CameraOff, Loader2, ScanLine, RefreshCw, Upload } from "lucide-react";
+import { Camera, CameraOff, Loader2, ScanLine, RefreshCw, Upload, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 
 interface ScannedProduct {
     id: number;
@@ -21,6 +23,41 @@ interface ScannedProduct {
 
 const LOCAL_STORAGE_KEY = 'scannedQRCodes';
 
+const ScannedProductList = ({ products }: { products: ScannedProduct[]}) => {
+    if (products.length === 0) {
+        return (
+            <div className="text-center py-12 text-muted-foreground">
+                <p>No matching products found.</p>
+            </div>
+        );
+    }
+    return (
+        <div className="overflow-x-auto">
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Product Name</TableHead>
+                        <TableHead>Category</TableHead>
+                        <TableHead className="text-right">Price</TableHead>
+                        <TableHead>Scanned At</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {products.map((item, index) => (
+                        <TableRow key={`${item.id}-${index}`}>
+                            <TableCell className="font-medium">{item.name}</TableCell>
+                            <TableCell>{item.category}</TableCell>
+                            <TableCell className="text-right">₹{item.price > 0 ? item.price.toFixed(2) : "N/A"}</TableCell>
+                            <TableCell>{new Date(item.scannedAt).toLocaleTimeString()}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </div>
+    );
+};
+
+
 export default function QrScannerPage() {
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -30,6 +67,11 @@ export default function QrScannerPage() {
     const [isScanning, setIsScanning] = useState<boolean>(false);
     const [isCameraLoading, setIsCameraLoading] = useState<boolean>(true);
     const animationFrameId = useRef<number>();
+
+    const [searchQuery, setSearchQuery] = useState("");
+    const [isPending, startTransition] = useTransition();
+    const [activeTab, setActiveTab] = useState("this-month");
+
 
      useEffect(() => {
         try {
@@ -223,6 +265,26 @@ export default function QrScannerPage() {
         reader.readAsDataURL(file);
     };
 
+    const handleTabChange = (value: string) => {
+        startTransition(() => {
+            setActiveTab(value);
+        });
+    };
+
+    const filteredScans = useMemo(() => {
+        return scannedData.filter(scan =>
+            scan.name.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+    }, [scannedData, searchQuery]);
+
+    const thisMonthScans = useMemo(() => {
+        return filteredScans.filter(scan => {
+            const scanDate = new Date(scan.scannedAt);
+            const today = new Date();
+            return scanDate.getMonth() === today.getMonth() && scanDate.getFullYear() === today.getFullYear();
+        });
+    }, [filteredScans]);
+
 
     return (
         <div className="flex-grow p-4 md:p-8">
@@ -275,44 +337,51 @@ export default function QrScannerPage() {
                 </CardContent>
             </Card>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Scanned Products</CardTitle>
-                    <CardDescription>A list of products you've scanned.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    {scannedData.length > 0 ? (
-                        <div className="overflow-x-auto">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Product Name</TableHead>
-                                    <TableHead>Category</TableHead>
-                                    <TableHead className="text-right">Price</TableHead>
-                                    <TableHead>Scanned At</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {scannedData.map((item, index) => (
-                                    <TableRow key={`${item.id}-${index}`}>
-                                        <TableCell className="font-medium">{item.name}</TableCell>
-                                        <TableCell>{item.category}</TableCell>
-                                        <TableCell className="text-right">₹{item.price > 0 ? item.price.toFixed(2) : "N/A"}</TableCell>
-                                        <TableCell>{new Date(item.scannedAt).toLocaleTimeString()}</TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
+            <Tabs defaultValue="this-month" value={activeTab} onValueChange={handleTabChange}>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Scanned Products</CardTitle>
+                        <CardDescription>A list of products you've scanned.</CardDescription>
+                         <div className="flex flex-col sm:flex-row gap-4 mt-4">
+                            <div className="relative flex-grow">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                    placeholder="Search by product name..."
+                                    className="pl-9 w-full"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
+                            </div>
+                            <TabsList className="grid w-full grid-cols-2 sm:w-auto">
+                                <TabsTrigger value="this-month">This Month</TabsTrigger>
+                                <TabsTrigger value="all-scans">All Scans</TabsTrigger>
+                            </TabsList>
                         </div>
-                    ) : (
-                         <div className="text-center py-12 text-muted-foreground">
-                            <ScanLine className="mx-auto h-12 w-12 mb-4" />
-                            <p>No products scanned yet.</p>
-                            <p>Start scanning or upload an image to add products to this list.</p>
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
+                    </CardHeader>
+                    <CardContent>
+                         {isPending ? (
+                            <div className="flex justify-center items-center py-12">
+                                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                            </div>
+                        ) : scannedData.length > 0 ? (
+                           <>
+                                <TabsContent value="this-month">
+                                    <ScannedProductList products={thisMonthScans} />
+                                </TabsContent>
+                                <TabsContent value="all-scans">
+                                    <ScannedProductList products={filteredScans} />
+                                </TabsContent>
+                            </>
+                        ) : (
+                            <div className="text-center py-12 text-muted-foreground">
+                                <ScanLine className="mx-auto h-12 w-12 mb-4" />
+                                <p>No products scanned yet.</p>
+                                <p>Start scanning or upload an image to add products to this list.</p>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+            </Tabs>
         </div>
     );
 }
