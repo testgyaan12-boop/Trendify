@@ -1,0 +1,89 @@
+"use client";
+
+import { useState } from 'react';
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { Minus, Plus } from 'lucide-react';
+import type { Product } from '@/lib/products';
+
+export default function ProductDetailsClient({ product }: { product: Product }) {
+  const [quantity, setQuantity] = useState(1);
+  const [selectedImage, setSelectedImage] = useState(product.images[0]);
+  const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
+
+  return (
+    <div className="grid md:grid-cols-2 gap-12">
+      {/* Image Gallery */}
+      <div className="flex flex-col gap-4">
+        <div className="relative aspect-square rounded-lg overflow-hidden border">
+          <Image
+            src={selectedImage}
+            alt={product.name}
+            fill
+            className="object-cover"
+            data-ai-hint="product main image"
+          />
+        </div>
+        <div className="grid grid-cols-4 gap-4">
+          {product.images.map((image, index) => (
+            <button
+              key={index}
+              onClick={() => setSelectedImage(image)}
+              className={`relative aspect-square rounded-md overflow-hidden border-2 ${selectedImage === image ? 'border-primary' : 'border-transparent'}`}
+            >
+              <Image
+                src={image}
+                alt={`${product.name} thumbnail ${index + 1}`}
+                fill
+                className="object-cover"
+                 data-ai-hint="product thumbnail"
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Product Details */}
+      <div className="flex flex-col">
+        <h1 className="text-3xl md:text-4xl font-bold">{product.name}</h1>
+        <p className="text-muted-foreground mt-2">{product.category}</p>
+        <p className="text-3xl font-bold mt-4">${product.price.toFixed(2)}</p>
+        <Separator className="my-6" />
+        <p className="text-muted-foreground leading-relaxed">{product.description}</p>
+        <Separator className="my-6" />
+
+        {/* Size Selector */}
+        <div>
+          <h3 className="font-semibold mb-2">Size</h3>
+          <div className="flex gap-2">
+            {product.sizes.map((size) => (
+              <Button
+                key={size}
+                variant={selectedSize === size ? 'default' : 'outline'}
+                onClick={() => setSelectedSize(size)}
+              >
+                {size}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <Separator className="my-6" />
+
+        {/* Quantity and Add to Cart */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center border rounded-md">
+            <Button variant="ghost" size="icon" onClick={() => setQuantity(Math.max(1, quantity - 1))}>
+              <Minus className="h-4 w-4" />
+            </Button>
+            <span className="w-10 text-center">{quantity}</span>
+            <Button variant="ghost" size="icon" onClick={() => setQuantity(quantity + 1)}>
+              <Plus className="h-4 w-4" />
+            </Button>
+          </div>
+          <Button size="lg" className="flex-grow">Add to Cart</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
