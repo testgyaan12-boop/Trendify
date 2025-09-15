@@ -181,9 +181,9 @@ export default function AdminProductsPage() {
                     <div className="grid grid-cols-1 gap-4 sm:hidden">
                         {productList.map(product => (
                             <Card key={product.id} className="overflow-hidden">
-                                <CardHeader className="flex flex-col gap-4 p-4">
+                                <CardContent className="p-4 flex flex-col gap-4">
                                     <div className="flex items-start gap-4">
-                                        <div className="relative w-24 h-24 flex-shrink-0">
+                                        <div className="relative w-28 h-28 flex-shrink-0">
                                             <Image
                                                 alt={product.name}
                                                 className="aspect-square rounded-md object-cover"
@@ -192,19 +192,23 @@ export default function AdminProductsPage() {
                                             />
                                         </div>
                                         <div className="flex-grow">
-                                            <p className="font-semibold">{product.name}</p>
-                                            <p className="text-sm font-bold">₹{product.price.toFixed(2)}</p>
+                                            <div className="flex justify-between items-start">
+                                                <div className="flex-grow">
+                                                    <p className="font-semibold text-base">{product.name}</p>
+                                                    <p className="text-sm font-bold mt-1">₹{product.price.toFixed(2)}</p>
+                                                </div>
+                                                <ProductRowActions product={product} onDelete={handleDelete} />
+                                            </div>
                                             <div className="flex items-center gap-2 mt-2">
                                                 {renderStatusDropdown(product)}
                                                 {renderAvailabilityDropdown(product)}
                                             </div>
                                         </div>
-                                        <ProductRowActions product={product} onDelete={handleDelete} />
                                     </div>
                                     <div>
                                          <p className="text-sm text-muted-foreground line-clamp-2">{product.description}</p>
                                     </div>
-                                </CardHeader>
+                                </CardContent>
                             </Card>
                         ))}
                     </div>
