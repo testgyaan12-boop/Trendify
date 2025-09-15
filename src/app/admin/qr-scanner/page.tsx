@@ -323,25 +323,30 @@ export default function QrScannerPage() {
                             <div className="absolute inset-2 border-4 border-dashed border-primary/50 rounded-lg" />
                         )}
                     </div>
-                     <div className="mt-4 flex flex-wrap justify-center gap-4">
+                     <div className="mt-4 flex flex-wrap justify-center gap-2">
                         <Button onClick={startScanning} disabled={isScanning || !hasCameraPermission}>
                             <Camera className="mr-2 h-4 w-4" /> Start Scan
                         </Button>
                         <Button onClick={stopScanning} disabled={!isScanning} variant="destructive">
                              <CameraOff className="mr-2 h-4 w-4" /> Stop Scan
                         </Button>
-                        <Button onClick={initializeCamera} disabled={isCameraLoading} variant="outline">
-                            <RefreshCw className="mr-2 h-4 w-4" /> Reload Camera
-                        </Button>
-                        <Button onClick={toggleFacingMode} disabled={isCameraLoading} variant="outline">
-                            <SwitchCamera className="mr-2 h-4 w-4" /> Switch Camera
-                        </Button>
-                        <Input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} className="hidden" id="qr-upload-input" />
-                        <Button asChild variant="outline">
-                            <Label htmlFor="qr-upload-input" className="cursor-pointer">
-                                <Upload className="mr-2 h-4 w-4" /> Upload Image
-                            </Label>
-                        </Button>
+                        <div className="flex gap-2">
+                            <Button onClick={initializeCamera} disabled={isCameraLoading} variant="outline" size="icon">
+                                <RefreshCw className="h-4 w-4" />
+                                <span className="sr-only">Reload Camera</span>
+                            </Button>
+                            <Button onClick={toggleFacingMode} disabled={isCameraLoading} variant="outline" size="icon">
+                                <SwitchCamera className="h-4 w-4" />
+                                <span className="sr-only">Switch Camera</span>
+                            </Button>
+                            <Input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} className="hidden" id="qr-upload-input" />
+                            <Button asChild variant="outline" size="icon">
+                                <Label htmlFor="qr-upload-input" className="cursor-pointer">
+                                    <Upload className="h-4 w-4" />
+                                    <span className="sr-only">Upload Image</span>
+                                </Label>
+                            </Button>
+                        </div>
                     </div>
                 </CardContent>
             </Card>
@@ -396,3 +401,4 @@ export default function QrScannerPage() {
 }
 
 
+    
