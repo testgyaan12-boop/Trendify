@@ -3,11 +3,11 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { productsWithSingleImage as products, Product } from "@/lib/products";
+import { productsWithSingleImage, Product } from "@/lib/products";
 import Image from "next/image";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal, PlusCircle } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MoreHorizontal, PlusCircle, ChevronDown } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuRadioGroup, DropdownMenuRadioItem } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import {
@@ -22,13 +22,17 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useState, ReactNode } from "react";
 
+type ProductStatus = "Live" | "Draft";
+const STATUSES: ProductStatus[] = ["Live", "Draft"];
+type ProductAvailability = "In Stock" | "Out of Stock";
+const AVAILABILITIES: ProductAvailability[] = ["In Stock", "Out of Stock"];
 
-const ProductRowActions = ({ product }: { product: Product}) => {
+const ProductRowActions = ({ product, onDelete }: { product: Product, onDelete: (productId: number) => void}) => {
 
     const handleDelete = () => {
-        // In a real app, you would make an API call to delete the product
+        onDelete(product.id);
         toast.success(`Product "${product.name}" has been deleted.`);
     }
 
@@ -70,9 +74,92 @@ const ProductRowActions = ({ product }: { product: Product}) => {
     );
 }
 
+const getStatusBadgeVariant = (status: ProductStatus) => status === 'Live' ? 'default' : 'secondary';
+const getAvailabilityBadgeVariant = (availability: ProductAvailability) => availability === 'In Stock' ? 'secondary' : 'outline';
+
 
 export default function AdminProductsPage() {
-     const [productList, setProductList] = useState(products);
+     const [productList, setProductList] = useState(productsWithSingleImage);
+     const [changeInfo, setChangeInfo] = useState<{
+        product: Product,
+        type: 'status' | 'availability',
+        newValue: ProductStatus | ProductAvailability
+     } | null>(null);
+
+     const handleValueChange = (product: Product, type: 'status' | 'availability', newValue: any) => {
+        setChangeInfo({ product, type, newValue });
+     }
+
+     const confirmChange = () => {
+        if (!changeInfo) return;
+
+        setProductList(prev => prev.map(p => {
+            if (p.id === changeInfo.product.id) {
+                return { ...p, [changeInfo.type]: changeInfo.newValue };
+            }
+            return p;
+        }));
+
+        toast.success(`Product "${changeInfo.product.name}" ${changeInfo.type} updated to ${changeInfo.newValue}.`);
+        setChangeInfo(null);
+     }
+
+     const handleDelete = (productId: number) => {
+        setProductList(prev => prev.filter(p => p.id !== productId));
+     }
+
+    const renderStatusDropdown = (product: Product) => (
+         <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="flex items-center gap-2 text-xs h-7">
+                    <Badge className="text-[10px] px-1.5 py-0" variant={getStatusBadgeVariant(product.status as ProductStatus)}>
+                        {product.status}
+                    </Badge>
+                    <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+                <DropdownMenuLabel>Change status</DropdownMenuLabel>
+                 <DropdownMenuRadioGroup 
+                    value={product.status} 
+                    onValueChange={(newStatus) => handleValueChange(product, 'status', newStatus as ProductStatus)}
+                >
+                    {STATUSES.map(status => (
+                        <DropdownMenuRadioItem key={status} value={status} onSelect={(e) => e.preventDefault()}>
+                            {status}
+                        </DropdownMenuRadioItem>
+                    ))}
+                </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+
+    const renderAvailabilityDropdown = (product: Product) => (
+         <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="flex items-center gap-2 text-xs h-7">
+                    <Badge className="text-[10px] px-1.5 py-0 whitespace-nowrap" variant={getAvailabilityBadgeVariant(product.availability as ProductAvailability)}>
+                        {product.availability}
+                    </Badge>
+                    <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+                <DropdownMenuLabel>Change availability</DropdownMenuLabel>
+                 <DropdownMenuRadioGroup 
+                    value={product.availability} 
+                    onValueChange={(newAvailability) => handleValueChange(product, 'availability', newAvailability as ProductAvailability)}
+                >
+                    {AVAILABILITIES.map(availability => (
+                        <DropdownMenuRadioItem key={availability} value={availability} onSelect={(e) => e.preventDefault()}>
+                            {availability}
+                        </DropdownMenuRadioItem>
+                    ))}
+                </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+
 
     return (
         <div className="flex-grow p-4 md:p-8">
@@ -107,11 +194,11 @@ export default function AdminProductsPage() {
                                         <p className="font-semibold">{product.name}</p>
                                         <p className="text-sm text-muted-foreground">₹{product.price.toFixed(2)}</p>
                                         <div className="flex items-center gap-2 mt-2">
-                                            <Badge variant={product.status === 'Live' ? 'default' : 'secondary'} className="text-[10px] px-1.5 py-0">{product.status}</Badge>
-                                            <Badge variant={product.availability === 'In Stock' ? 'secondary' : 'outline'} className="text-[10px] px-1.5 py-0">{product.availability}</Badge>
+                                            {renderStatusDropdown(product)}
+                                            {renderAvailabilityDropdown(product)}
                                         </div>
                                     </div>
-                                    <ProductRowActions product={product} />
+                                    <ProductRowActions product={product} onDelete={handleDelete} />
                                 </CardHeader>
                                 <CardContent className="p-4 pt-0">
                                      <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{product.description}</p>
@@ -150,14 +237,14 @@ export default function AdminProductsPage() {
                                     </TableCell>
                                     <TableCell className="font-medium">{product.name}</TableCell>
                                     <TableCell>
-                                        <Badge variant={product.status === 'Live' ? 'default' : 'secondary'}>{product.status}</Badge>
+                                        {renderStatusDropdown(product)}
                                     </TableCell>
                                      <TableCell>
-                                        <Badge variant={product.availability === 'In Stock' ? 'secondary' : 'outline'}>{product.availability}</Badge>
+                                        {renderAvailabilityDropdown(product)}
                                     </TableCell>
                                     <TableCell>₹{product.price.toFixed(2)}</TableCell>
                                     <TableCell>
-                                        <ProductRowActions product={product} />
+                                        <ProductRowActions product={product} onDelete={handleDelete} />
                                     </TableCell>
                                 </TableRow>
                             ))}
@@ -165,6 +252,25 @@ export default function AdminProductsPage() {
                     </Table>
                 </CardContent>
             </Card>
+
+            {changeInfo && (
+                <AlertDialog open onOpenChange={() => setChangeInfo(null)}>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Confirm Change</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Are you sure you want to change the {changeInfo.type} for product #{changeInfo.product.name} to <span className="font-semibold">{changeInfo.newValue}</span>?
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={confirmChange}>Confirm</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            )}
         </div>
     )
 }
+
+    
