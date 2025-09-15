@@ -1,10 +1,11 @@
+
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus, Share2 } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useCart } from '@/lib/cart';
 import { toast } from "sonner";
@@ -13,7 +14,15 @@ export default function ProductDetailsClient({ product }: { product: Product }) 
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(product.images[0]);
   const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
+  const [isShareable, setIsShareable] = useState(false);
   const { addItem } = useCart();
+
+  useEffect(() => {
+    // Web Share API is only available on client and in secure contexts (HTTPS)
+    if (navigator.share) {
+      setIsShareable(true);
+    }
+  }, []);
 
   const handleAddToCart = () => {
     addItem({
@@ -25,6 +34,41 @@ export default function ProductDetailsClient({ product }: { product: Product }) 
         quantity: quantity,
     });
     toast.success(`${product.name} added to cart!`);
+  };
+
+  const handleShare = async () => {
+    const shareData = {
+      title: product.name,
+      text: `Check out this product: ${product.name}`,
+      url: window.location.href,
+    };
+
+    try {
+        // Fetch the image and convert it to a blob
+        const response = await fetch(product.images[0]);
+        const blob = await response.blob();
+        const file = new File([blob], `${product.name.replace(/\s/g, '_')}.jpg`, { type: blob.type });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+             await navigator.share({
+                ...shareData,
+                files: [file],
+            });
+            toast.info("Product shared!");
+        } else {
+            await navigator.share(shareData);
+            toast.info("Product shared!");
+        }
+    } catch (error) {
+        // Fallback to sharing without image if it fails or is not supported
+        try {
+            await navigator.share(shareData);
+            toast.info("Product shared!");
+        } catch (err) {
+            console.error("Share failed:", err);
+            toast.error("Could not share product.");
+        }
+    }
   };
 
   return (
@@ -97,6 +141,12 @@ export default function ProductDetailsClient({ product }: { product: Product }) 
             </Button>
           </div>
           <Button size="lg" className="flex-grow" onClick={handleAddToCart}>Add to Cart</Button>
+          {isShareable && (
+             <Button variant="outline" size="icon" onClick={handleShare}>
+                <Share2 className="h-5 w-5" />
+                <span className="sr-only">Share</span>
+            </Button>
+          )}
         </div>
       </div>
     </div>
