@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User, Baby, Grip, LogIn, LogOut, UserPlus, Shield, ShoppingCart } from "lucide-react";
+import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User, Baby, Grip, LogIn, LogOut, UserPlus, Shield, ShoppingCart, QrCode } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { Button } from "./ui/button";
 import { useAuth } from "@/lib/auth";
@@ -39,6 +39,7 @@ export default function Footer() {
     { href: "/admin", label: "Dashboard", icon: Home },
     { href: "/admin/products", label: "Products", icon: Package },
     { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
+    { href: "/admin/qr-generator", label: "QR Generate", icon: QrCode },
   ];
 
   const handleAdminLogout = () => {
@@ -239,6 +240,8 @@ export default function Footer() {
     </>
   );
 }
+
+    
 
     
 
