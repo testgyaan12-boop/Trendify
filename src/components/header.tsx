@@ -76,7 +76,7 @@ export default function Header() {
             <DropdownMenuContent align="end">
               <DropdownMenuItem asChild><Link href="/login">Login</Link></DropdownMenuItem>
               <DropdownMenuItem asChild><Link href="/signup">Sign Up</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link href="/orders">My Orders</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link href="/orders/123">My Orders</Link></DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
