@@ -7,7 +7,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import jsQR from "jsqr";
-import { Camera, CameraOff, Loader2, ScanLine, RefreshCw } from "lucide-react";
+import { Camera, CameraOff, Loader2, ScanLine, RefreshCw, Upload } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 interface ScannedProduct {
     id: number;
@@ -19,10 +21,10 @@ interface ScannedProduct {
 
 const LOCAL_STORAGE_KEY = 'scannedQRCodes';
 
-
 export default function QrScannerPage() {
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
     const [scannedData, setScannedData] = useState<ScannedProduct[]>([]);
     const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
     const [isScanning, setIsScanning] = useState<boolean>(false);
@@ -42,10 +44,13 @@ export default function QrScannerPage() {
     }, []);
 
     useEffect(() => {
-        try {
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(scannedData));
-        } catch (error) {
-            console.error("Failed to save scanned data to local storage", error);
+        // This effect runs only when scannedData changes, preventing unnecessary writes on initial load.
+        if (scannedData.length > 0 || localStorage.getItem(LOCAL_STORAGE_KEY) !== null) {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(scannedData));
+            } catch (error) {
+                console.error("Failed to save scanned data to local storage", error);
+            }
         }
     }, [scannedData]);
 
@@ -91,6 +96,37 @@ export default function QrScannerPage() {
         }
     }, []);
 
+    const processQrCodeData = (data: string) => {
+        try {
+            const parsedData = JSON.parse(data);
+            if(parsedData.id && parsedData.name && parsedData.price) {
+                if(!scannedData.some(p => p.id === parsedData.id)) {
+                    const newScannedProduct: ScannedProduct = {
+                        ...parsedData,
+                        scannedAt: new Date().toISOString(),
+                    };
+                    setScannedData(prev => [newScannedProduct, ...prev]);
+                    toast.success(`Scanned: ${parsedData.name}`);
+                    return true;
+                }
+            }
+        } catch (e) {
+           if(!scannedData.some(p => p.name === data)) {
+               const newScannedProduct: ScannedProduct = {
+                   id: Math.random(),
+                   name: data,
+                   price: 0,
+                   category: 'Unknown',
+                   scannedAt: new Date().toISOString()
+               }
+               setScannedData(prev => [newScannedProduct, ...prev]);
+               toast.info(`Scanned: ${data}`);
+               return true;
+           }
+        }
+        return false;
+    }
+
     const tick = () => {
         if (videoRef.current && videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA && canvasRef.current) {
             const video = videoRef.current;
@@ -107,31 +143,7 @@ export default function QrScannerPage() {
                 });
 
                 if (code) {
-                    try {
-                        const parsedData = JSON.parse(code.data);
-                        if(parsedData.id && parsedData.name && parsedData.price) {
-                            if(!scannedData.some(p => p.id === parsedData.id)) {
-                                const newScannedProduct: ScannedProduct = {
-                                    ...parsedData,
-                                    scannedAt: new Date().toISOString(),
-                                };
-                                setScannedData(prev => [newScannedProduct, ...prev]);
-                                toast.success(`Scanned: ${parsedData.name}`);
-                            }
-                        }
-                    } catch (e) {
-                       if(!scannedData.some(p => p.name === code.data)) {
-                           const newScannedProduct: ScannedProduct = {
-                               id: Math.random(),
-                               name: code.data,
-                               price: 0,
-                               category: 'Unknown',
-                               scannedAt: new Date().toISOString()
-                           }
-                           setScannedData(prev => [newScannedProduct, ...prev]);
-                           toast.info(`Scanned: ${code.data}`);
-                       }
-                    }
+                    processQrCodeData(code.data);
                 }
             }
         }
@@ -158,6 +170,37 @@ export default function QrScannerPage() {
         toast.info("Scanning stopped.");
     };
 
+     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = canvasRef.current;
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0, img.width, img.height);
+                const imageData = ctx.getImageData(0, 0, img.width, img.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+                if (code) {
+                    processQrCodeData(code.data);
+                } else {
+                    toast.error("No QR code found in the image.");
+                }
+            };
+            img.src = e.target?.result as string;
+        };
+        reader.readAsDataURL(file);
+    };
+
+
     return (
         <div className="flex-grow p-4 md:p-8">
             <h1 className="text-3xl font-bold mb-8">QR Code Scanner</h1>
@@ -165,7 +208,7 @@ export default function QrScannerPage() {
             <Card className="mb-8">
                 <CardHeader>
                     <CardTitle>Camera View</CardTitle>
-                    <CardDescription>Position a QR code within the frame to scan it.</CardDescription>
+                    <CardDescription>Position a QR code within the frame to scan it, or upload an image.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div className="relative aspect-video w-full max-w-2xl mx-auto bg-muted rounded-md overflow-hidden border">
@@ -199,6 +242,12 @@ export default function QrScannerPage() {
                         <Button onClick={initializeCamera} disabled={isCameraLoading} variant="outline">
                             <RefreshCw className="mr-2 h-4 w-4" /> Reload Camera
                         </Button>
+                        <Input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} className="hidden" id="qr-upload-input" />
+                        <Button asChild variant="outline">
+                            <Label htmlFor="qr-upload-input" className="cursor-pointer">
+                                <Upload className="mr-2 h-4 w-4" /> Upload Image
+                            </Label>
+                        </Button>
                     </div>
                 </CardContent>
             </Card>
@@ -221,8 +270,8 @@ export default function QrScannerPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {scannedData.map((item) => (
-                                    <TableRow key={item.id}>
+                                {scannedData.map((item, index) => (
+                                    <TableRow key={`${item.id}-${index}`}>
                                         <TableCell className="font-medium">{item.name}</TableCell>
                                         <TableCell>{item.category}</TableCell>
                                         <TableCell className="text-right">₹{item.price > 0 ? item.price.toFixed(2) : "N/A"}</TableCell>
@@ -236,7 +285,7 @@ export default function QrScannerPage() {
                          <div className="text-center py-12 text-muted-foreground">
                             <ScanLine className="mx-auto h-12 w-12 mb-4" />
                             <p>No products scanned yet.</p>
-                            <p>Start scanning to add products to this list.</p>
+                            <p>Start scanning or upload an image to add products to this list.</p>
                         </div>
                     )}
                 </CardContent>

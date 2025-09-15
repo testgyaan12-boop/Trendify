@@ -45,12 +45,16 @@ export default function QrGeneratorPage() {
     }, []);
 
     useEffect(() => {
-        try {
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(generatedCodes));
-        } catch (error) {
-            console.error("Failed to save QR codes to local storage", error);
+        // This effect runs only when generatedCodes changes, preventing unnecessary writes on initial load.
+        if (generatedCodes.length > 0) {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(generatedCodes));
+            } catch (error) {
+                console.error("Failed to save QR codes to local storage", error);
+            }
         }
     }, [generatedCodes]);
+
 
     const handleGenerate = async () => {
         if (!selectedProduct) {
