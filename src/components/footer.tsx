@@ -1,9 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { Shirt, Twitter, Instagram, Facebook, Home, Package, ShoppingBag, User } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { Button } from "./ui/button";
+import { useAuth } from "@/lib/auth";
 
 export default function Footer() {
+  const { isLoggedIn, logout } = useAuth();
+  
   return (
     <>
       <footer className="border-t hidden md:block">
@@ -73,24 +78,32 @@ export default function Footer() {
                     </SheetHeader>
                     <ul className="space-y-4">
                         <li>
-                            <Link href="/products?category=men" className="text-lg font-medium hover:text-primary">
-                                Men
-                            </Link>
+                            <SheetClose asChild>
+                                <Link href="/products?category=men" className="text-lg font-medium hover:text-primary">
+                                    Men
+                                </Link>
+                            </SheetClose>
                         </li>
                         <li>
-                            <Link href="/products?category=women" className="text-lg font-medium hover:text-primary">
-                                Women
-                            </Link>
+                             <SheetClose asChild>
+                                <Link href="/products?category=women" className="text-lg font-medium hover:text-primary">
+                                    Women
+                                </Link>
+                            </SheetClose>
                         </li>
                         <li>
-                            <Link href="/products?category=kids" className="text-lg font-medium hover:text-primary">
-                                Kids
-                            </Link>
+                             <SheetClose asChild>
+                                <Link href="/products?category=kids" className="text-lg font-medium hover:text-primary">
+                                    Kids
+                                </Link>
+                            </SheetClose>
                         </li>
                          <li>
-                            <Link href="/products" className="text-lg font-medium hover:text-primary">
-                                All Products
-                            </Link>
+                             <SheetClose asChild>
+                                <Link href="/products" className="text-lg font-medium hover:text-primary">
+                                    All Products
+                                </Link>
+                            </SheetClose>
                         </li>
                     </ul>
                 </SheetContent>
@@ -112,18 +125,41 @@ export default function Footer() {
                     <SheetHeader>
                         <SheetTitle className="mb-4">My Account</SheetTitle>
                     </SheetHeader>
-                    <ul className="space-y-4">
-                        <li>
-                            <Link href="/login" className="text-lg font-medium hover:text-primary">
-                                Login
-                            </Link>
-                        </li>
-                        <li>
-                            <Link href="/signup" className="text-lg font-medium hover:text-primary">
-                                Sign Up
-                            </Link>
-                        </li>
-                    </ul>
+                     {isLoggedIn ? (
+                        <ul className="space-y-4">
+                             <li>
+                                <SheetClose asChild>
+                                    <Link href="/orders" className="text-lg font-medium hover:text-primary">
+                                        My Orders
+                                    </Link>
+                                </SheetClose>
+                            </li>
+                            <li>
+                                <SheetClose asChild>
+                                    <Button onClick={logout} variant="ghost" className="text-lg font-medium hover:text-primary p-0">
+                                        Logout
+                                    </Button>
+                                </SheetClose>
+                            </li>
+                        </ul>
+                    ) : (
+                        <ul className="space-y-4">
+                            <li>
+                                <SheetClose asChild>
+                                    <Link href="/login" className="text-lg font-medium hover:text-primary">
+                                        Login
+                                    </Link>
+                                </SheetClose>
+                            </li>
+                            <li>
+                                <SheetClose asChild>
+                                    <Link href="/signup" className="text-lg font-medium hover:text-primary">
+                                        Sign Up
+                                    </Link>
+                                </SheetClose>
+                            </li>
+                        </ul>
+                    )}
                 </SheetContent>
             </Sheet>
         </div>

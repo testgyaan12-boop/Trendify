@@ -11,13 +11,16 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "./ui/input";
 import { useCart } from "@/lib/cart";
+import { useAuth } from "@/lib/auth";
 
 export default function Header() {
   const { theme, setTheme } = useTheme();
   const { items } = useCart();
+  const { isLoggedIn, logout } = useAuth();
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
 
   const navLinks = [
@@ -75,9 +78,18 @@ export default function Header() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild><Link href="/login">Login</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link href="/signup">Sign Up</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link href="/orders">My Orders</Link></DropdownMenuItem>
+              {isLoggedIn ? (
+                <>
+                  <DropdownMenuItem asChild><Link href="/orders">My Orders</Link></DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={logout}>Logout</DropdownMenuItem>
+                </>
+              ) : (
+                <>
+                  <DropdownMenuItem asChild><Link href="/login">Login</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link href="/signup">Sign Up</Link></DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
 
