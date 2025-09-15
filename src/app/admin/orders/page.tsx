@@ -96,7 +96,7 @@ const OrderList = ({ orders, onStatusChange, onCopy }: {
                                 </DropdownMenu>
 
                                 <div className="text-right">
-                                    <p className="font-bold">${order.total.toFixed(2)}</p>
+                                    <p className="font-bold">₹{order.total.toFixed(2)}</p>
                                     <p className="text-muted-foreground">{new Date(order.date).toLocaleDateString()}</p>
                                 </div>
                             </div>
@@ -144,7 +144,7 @@ const OrderList = ({ orders, onStatusChange, onCopy }: {
                             </DropdownMenu>
                         </TableCell>
                          <TableCell className="hidden md:table-cell">{new Date(order.date).toLocaleDateString()}</TableCell>
-                        <TableCell className="text-right">${order.total.toFixed(2)}</TableCell>
+                        <TableCell className="text-right">₹{order.total.toFixed(2)}</TableCell>
                         <TableCell className="text-right">
                             <Link href={`/orders/${order.id}`}>
                                 <Button variant="ghost" size="icon"><ArrowUpRight className="h-4 w-4"/></Button>

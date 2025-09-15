@@ -93,7 +93,7 @@ const OrderList = ({ orders }: { orders: typeof allOrders}) => {
                             </div>
                              <div className="flex items-center gap-2">
                                 <span className="font-semibold">Total:</span>
-                                <span className="font-bold">${order.total.toFixed(2)}</span>
+                                <span className="font-bold">₹{order.total.toFixed(2)}</span>
                             </div>
                         </div>
                         <Button asChild variant="outline" size="sm" className="mt-4 md:mt-0">
@@ -111,7 +111,7 @@ const OrderList = ({ orders }: { orders: typeof allOrders}) => {
                                         <Link href={`/products/${item.id}`} className="font-semibold hover:underline">{item.name}</Link>
                                         <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
                                     </div>
-                                    <p className="font-semibold text-sm">${(item.price * item.quantity).toFixed(2)}</p>
+                                    <p className="font-semibold text-sm">₹{(item.price * item.quantity).toFixed(2)}</p>
                                 </div>
                             ))}
                         </div>

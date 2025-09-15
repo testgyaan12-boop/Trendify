@@ -110,7 +110,7 @@ export default function ProductDetailsClient({ product }: { product: Product }) 
       <div className="flex flex-col">
         <h1 className="text-3xl md:text-4xl font-bold">{product.name}</h1>
         <p className="text-muted-foreground mt-2">{product.category}</p>
-        <p className="text-3xl font-bold mt-4">${product.price.toFixed(2)}</p>
+        <p className="text-3xl font-bold mt-4">₹{product.price.toFixed(2)}</p>
         <Separator className="my-6" />
 
         {/* Size Selector */}
@@ -205,4 +205,3 @@ export default function ProductDetailsClient({ product }: { product: Product }) 
     </>
   );
 }
-

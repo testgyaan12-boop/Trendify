@@ -72,7 +72,7 @@ export default function OrderPage({ params }: { params: { id: string } }) {
     const [order, setOrder] = useState<Order | null>(null);
     
     useEffect(() => {
-        const id = params.id;
+        const id = Array.isArray(params.id) ? params.id[0] : params.id;
         if(id) {
             const orderDetails = getOrderDetails(id);
             setOrder(orderDetails);
@@ -128,8 +128,8 @@ export default function OrderPage({ params }: { params: { id: string } }) {
                 item.name,
                 item.size,
                 item.quantity,
-                `$${item.price.toFixed(2)}`,
-                `$${(item.price * item.quantity).toFixed(2)}`
+                `₹${item.price.toFixed(2)}`,
+                `₹${(item.price * item.quantity).toFixed(2)}`
             ];
             tableRows.push(itemData);
         });
@@ -148,13 +148,13 @@ export default function OrderPage({ params }: { params: { id: string } }) {
         
         doc.setFontSize(12);
         doc.text(`Subtotal:`, totalsX - 30, finalY + 10, { align: 'left' });
-        doc.text(`$${order.subtotal.toFixed(2)}`, totalsX, finalY + 10, { align: 'right' });
+        doc.text(`₹${order.subtotal.toFixed(2)}`, totalsX, finalY + 10, { align: 'right' });
 
         doc.text(`Shipping:`, totalsX - 30, finalY + 16, { align: 'left' });
-        doc.text(`$${order.shipping.toFixed(2)}`, totalsX, finalY + 16, { align: 'right' });
+        doc.text(`₹${order.shipping.toFixed(2)}`, totalsX, finalY + 16, { align: 'right' });
         
         doc.text(`Taxes:`, totalsX - 30, finalY + 22, { align: 'left' });
-        doc.text(`$${order.taxes.toFixed(2)}`, totalsX, finalY + 22, { align: 'right' });
+        doc.text(`₹${order.taxes.toFixed(2)}`, totalsX, finalY + 22, { align: 'right' });
         
         doc.setLineWidth(0.2);
         doc.line(totalsX - 40, finalY + 26, totalsX, finalY + 26);
@@ -162,7 +162,7 @@ export default function OrderPage({ params }: { params: { id: string } }) {
         doc.setFontSize(14);
         doc.setFont("helvetica", "bold");
         doc.text(`Total:`, totalsX - 30, finalY + 34, { align: 'left' });
-        doc.text(`$${order.total.toFixed(2)}`, totalsX, finalY + 34, { align: 'right' });
+        doc.text(`₹${order.total.toFixed(2)}`, totalsX, finalY + 34, { align: 'right' });
         
         // Footer
         const footerY = pageHeight - 20;
@@ -243,7 +243,7 @@ export default function OrderPage({ params }: { params: { id: string } }) {
                                                 <p className="text-sm text-muted-foreground">Size: {item.size}</p>
                                                 <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
                                             </div>
-                                            <p className="font-bold text-lg mt-2 sm:mt-0">${(item.price * item.quantity).toFixed(2)}</p>
+                                            <p className="font-bold text-lg mt-2 sm:mt-0">₹{(item.price * item.quantity).toFixed(2)}</p>
                                         </div>
                                     </div>
                                 ))}
@@ -273,20 +273,20 @@ export default function OrderPage({ params }: { params: { id: string } }) {
                         <CardContent className="space-y-2">
                              <div className="flex justify-between">
                                 <span>Subtotal</span>
-                                <span>${order.subtotal.toFixed(2)}</span>
+                                <span>₹{order.subtotal.toFixed(2)}</span>
                             </div>
                             <div className="flex justify-between">
                                 <span>Shipping</span>
-                                <span>${order.shipping.toFixed(2)}</span>
+                                <span>₹{order.shipping.toFixed(2)}</span>
                             </div>
                             <div className="flex justify-between text-muted-foreground">
                                 <span>Taxes</span>
-                                <span>${order.taxes.toFixed(2)}</span>
+                                <span>₹{order.taxes.toFixed(2)}</span>
                             </div>
                         </CardContent>
                         <CardFooter className="flex justify-between font-bold text-lg border-t pt-4 mt-4">
                              <span>Total</span>
-                            <span>${order.total.toFixed(2)}</span>
+                            <span>₹{order.total.toFixed(2)}</span>
                         </CardFooter>
                     </Card>
 

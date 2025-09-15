@@ -51,7 +51,7 @@ export default function ProductsPage() {
                 <div className="p-4">
                   <h3 className="font-semibold text-lg">{product.name}</h3>
                   <p className="text-sm text-muted-foreground mt-1 line-clamp-2 h-10">{product.description}</p>
-                  <p className="font-bold mt-2">${product.price.toFixed(2)}</p>
+                  <p className="font-bold mt-2">₹{product.price.toFixed(2)}</p>
                   <Button asChild className="mt-4 w-full">
                   <Link href={`/products/${product.id}`}>View Product</Link>
                   </Button>

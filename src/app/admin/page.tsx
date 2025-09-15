@@ -1,9 +1,20 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DollarSign, Package, ShoppingCart } from "lucide-react";
+import { Package, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 
+
+const RupeeIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+        <path d="M6 3h12" />
+        <path d="M6 8h12" />
+        <path d="m13.5 13.5 4-4" />
+        <path d="M6 13h4.5" />
+        <path d="M6 21h12" />
+        <path d="M11 13c-2.5 0-4.5-2-4.5-4.5V3" />
+    </svg>
+)
 
 export default function AdminDashboard() {
   return (
@@ -14,10 +25,10 @@ export default function AdminDashboard() {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-                    <DollarSign className="h-4 w-4 text-muted-foreground" />
+                    <RupeeIcon className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">$4,523.89</div>
+                    <div className="text-2xl font-bold">₹4,523.89</div>
                     <p className="text-xs text-muted-foreground">+20.1% from last month</p>
                 </CardContent>
             </Card>

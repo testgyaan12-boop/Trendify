@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -123,27 +124,27 @@ export default function CheckoutPage() {
                                     <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
                                 </div>
                             </div>
-                            <p className="font-semibold">${(item.price * item.quantity).toFixed(2)}</p>
+                            <p className="font-semibold">₹{(item.price * item.quantity).toFixed(2)}</p>
                         </div>
                     ))}
                 </div>
                 <Separator className="my-4" />
                 <div className="flex justify-between mb-2">
                     <span>Subtotal</span>
-                    <span>${getTotalPrice().toFixed(2)}</span>
+                    <span>₹{getTotalPrice().toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between mb-2">
                     <span>Shipping</span>
-                    <span>$0.00</span>
+                    <span>₹0.00</span>
                 </div>
                  <div className="flex justify-between mb-4 text-muted-foreground">
                     <span>Taxes</span>
-                    <span>$0.00</span>
+                    <span>₹0.00</span>
                 </div>
                 <Separator className="my-4" />
                  <div className="flex justify-between font-bold text-lg">
                     <span>Total</span>
-                    <span>${getTotalPrice().toFixed(2)}</span>
+                    <span>₹{getTotalPrice().toFixed(2)}</span>
                 </div>
                  <Button size="lg" className="w-full mt-6" onClick={handlePlaceOrder}>
                     Place Order

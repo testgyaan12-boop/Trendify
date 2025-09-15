@@ -69,7 +69,7 @@ export default function CartClient() {
                 <div className="flex-grow">
                     <Link href={`/products/${item.id}`} className="font-semibold text-lg hover:underline">{item.name}</Link>
                     <p className="text-sm text-muted-foreground">Size: {item.size}</p>
-                    <p className="font-bold sm:hidden mt-2">${item.price.toFixed(2)}</p>
+                    <p className="font-bold sm:hidden mt-2">₹{item.price.toFixed(2)}</p>
                 </div>
                  <div className="flex items-center gap-4">
                     <div className="flex items-center border rounded-md w-fit">
@@ -81,7 +81,7 @@ export default function CartClient() {
                             <Plus className="h-4 w-4" />
                         </Button>
                     </div>
-                    <p className="font-bold text-lg hidden sm:block">${(item.price * item.quantity).toFixed(2)}</p>
+                    <p className="font-bold text-lg hidden sm:block">₹{(item.price * item.quantity).toFixed(2)}</p>
                      <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
@@ -115,7 +115,7 @@ export default function CartClient() {
             <h2 className="text-xl font-bold mb-4">Order Summary</h2>
             <div className="flex justify-between mb-2">
                 <span>Subtotal</span>
-                <span>${getTotalPrice().toFixed(2)}</span>
+                <span>₹{getTotalPrice().toFixed(2)}</span>
             </div>
             <div className="flex justify-between mb-2">
                 <span>Shipping</span>
@@ -128,7 +128,7 @@ export default function CartClient() {
             <Separator />
             <div className="flex justify-between font-bold text-lg my-4">
                 <span>Total</span>
-                <span>${getTotalPrice().toFixed(2)}</span>
+                <span>₹{getTotalPrice().toFixed(2)}</span>
             </div>
             <Button asChild size="lg" className="w-full">
                 <Link href="/checkout">Proceed to Checkout</Link>
